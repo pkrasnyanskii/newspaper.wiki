@@ -245,26 +245,10 @@ The requirements below do not describe a single feature but a quality the whole 
 
 Stage 1 is a single-user desktop application built by three developers, which keeps the stack intentionally small.
 
-**Main language:** Java (21 LTS)<br>
-*Justification: matches the team's existing Java/Kotlin background and was confirmed with the course supervisor as an accepted language for this project.*
-
-**Build tool:** Maven<br>
-*Justification: standard dependency and build management for a Java project, keeps the build reproducible across three developers' machines.*
-
-**UI toolkit:** JavaFX<br>
-*Justification: Stage 1 is a single-user desktop application, and JavaFX gives enough layout control (panes, canvas) to implement column and page layout without a browser.*
-
-**Print export:** Apache PDFBox<br>
-*Justification: a lightweight, well-documented Java library for producing a print-ready PDF that matches the on-screen page layout.*
-
-**Data storage:** Local files (JSON, via Jackson)<br>
-*Justification: Stage 1 has a single user and no server, so a full database is unnecessary; saving issue content as structured local files is enough to keep data between sessions and is simple for three developers to run locally.*
-
-**Testing:** JUnit 5<br>
-*Justification: standard Java testing framework, used to check layout and table-of-contents logic (e.g. that page numbers stay correct after an edit).*
+To be completed...
 
 ## 6. Use Case Diagram
 
 The diagram below is a UML use case diagram built from the functional requirement groups in Section 3. It shows three role-based actors: an Editor, responsible for the cover, the table of contents and advertisements; a Journalist, responsible for articles; and a Layout Designer, responsible for text styling and page layout. Each use case corresponds to one of the six requirement groups above. In Stage 1 a single user takes on all three roles; they are kept separate here to show which group of requirements each role is responsible for.
 
-<img width="1416" height="1710" alt="usecase_diagram" src="https://github.com/user-attachments/assets/cae04860-df89-47f8-b772-00681dc50c74" />
+<img width="500" height="604" alt="usecase_diagram" src="https://github.com/user-attachments/assets/cae04860-df89-47f8-b772-00681dc50c74" />
