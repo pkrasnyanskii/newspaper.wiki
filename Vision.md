@@ -17,12 +17,6 @@ NSU FIT
 1. [Introduction](#1-introduction)
 2. [Glossary](#2-glossary)
 3. [Functional Requirements](#3-functional-requirements)
-   - 3.1 [Cover](#31-cover)
-   - 3.2 [Articles](#32-articles)
-   - 3.3 [Table of contents](#33-table-of-contents)
-   - 3.4 [Styling](#34-styling)
-   - 3.5 [Page layout](#35-page-layout)
-   - 3.6 [Advertisements](#36-advertisements)
 4. [Non-Functional Requirements](#4-non-functional-requirements)
 5. [Technology Stack](#5-technology-stack)
 6. [Use Case Diagram](#6-use-case-diagram)
@@ -58,62 +52,23 @@ Section 6 shows this functionality as a use case diagram, grouped by role: Edito
 
 ## 3. Functional Requirements
 
-The functional requirements are grouped into six areas of functionality Stage 1 must cover. Section 7 describes the use case that corresponds to each group in detail: the responsible role, a precondition, a postcondition, and both a successful and an unsuccessful flow.
+The table below lists every functional requirement, the area of functionality it belongs to, and the use case in Section 7 that describes it step by step.
 
-### 3.1 Cover
-
-| ID | Requirement |
-|---|---|
-| FR-1 | The user can set up an issue's cover: title, issue number, issue date, and a cover image. |
-
-*See [UC-1](#uc-1) in Section 7 for the detailed use case.*
-
-### 3.2 Articles
-
-| ID | Requirement |
-|---|---|
-| FR-2 | The user can create, edit and delete articles, each with a title, author, text and images. |
-
-*See [UC-2](#uc-2) in Section 7 for the detailed use case.*
-
-### 3.3 Table of contents
-
-| ID | Requirement |
-|---|---|
-| FR-3 | The system generates a table of contents from the issue's articles. |
-| FR-4 | The table of contents updates automatically whenever articles are added, removed, edited or moved - no manual correction of page numbers. |
-
-*See [UC-3](#uc-3) in Section 7 for the detailed use case.*
-
-### 3.4 Styling
-
-| ID | Requirement |
-|---|---|
-| FR-5 | The user can set text layout and styling for article text - font size and font weight. |
-| FR-6 | The user can define a page template and reuse it across pages. |
-
-*See [UC-4](#uc-4) in Section 7 for the detailed use case.*
-
-### 3.5 Page layout
-
-| ID | Requirement |
-|---|---|
-| FR-7 | The user can lay out article text in columns on a page. |
-| FR-8 | The user can place images on a page. |
-| FR-9 | Page numbers are generated automatically. |
-| FR-10 | Each page shows a header/footer containing the issue number, publication date and similar auxiliary information. |
-| FR-11 | The user can configure a page's margins. |
-
-*See [UC-5](#uc-5) in Section 7 for the detailed use case.*
-
-### 3.6 Advertisements
-
-| ID | Requirement |
-|---|---|
-| FR-12 | The user can add a text-field advertisement block to a page. |
-| FR-13 | The user can add an image-based advertisement block to a page. |
-
-*See [UC-6](#uc-6) in Section 7 for the detailed use case.*
+| ID | Type | Requirement | Use Case |
+|---|---|---|---|
+| FR-1 | Cover | The user can set up an issue's cover: title, issue number, issue date, and a cover image. | [UC-1](#uc-1) |
+| FR-2 | Articles | The user can create, edit and delete articles, each with a title, author, text and images. | [UC-2](#uc-2) |
+| FR-3 | Table of contents | The system generates a table of contents from the issue's articles. | [UC-3](#uc-3) |
+| FR-4 | Table of contents | The table of contents updates automatically whenever articles are added, removed, edited or moved - no manual correction of page numbers. | [UC-3](#uc-3) |
+| FR-5 | Styling | The user can set text layout and styling for article text - font size and font weight. | [UC-4](#uc-4) |
+| FR-6 | Styling | The user can define a page template and reuse it across pages. | [UC-4](#uc-4) |
+| FR-7 | Page layout | The user can lay out article text in columns on a page. | [UC-5](#uc-5) |
+| FR-8 | Page layout | The user can place images on a page. | [UC-5](#uc-5) |
+| FR-9 | Page layout | Page numbers are generated automatically. | [UC-5](#uc-5) |
+| FR-10 | Page layout | Each page shows a header/footer containing the issue number, publication date and similar auxiliary information. | [UC-5](#uc-5) |
+| FR-11 | Page layout | The user can configure a page's margins. | [UC-5](#uc-5) |
+| FR-12 | Advertisements | The user can add a text-field advertisement block to a page. | [UC-6](#uc-6) |
+| FR-13 | Advertisements | The user can add an image-based advertisement block to a page. | [UC-6](#uc-6) |
 
 ## 4. Non-Functional Requirements
 
