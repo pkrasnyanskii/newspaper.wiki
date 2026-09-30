@@ -26,6 +26,13 @@ NSU FIT
 4. [Non-Functional Requirements](#4-non-functional-requirements)
 5. [Technology Stack](#5-technology-stack)
 6. [Use Case Diagram](#6-use-case-diagram)
+7. [Use Cases](#7-use-cases)
+   - 7.1 [UC-1: Set up cover](#uc-1)
+   - 7.2 [UC-2: Manage articles](#uc-2)
+   - 7.3 [UC-3: Manage table of contents](#uc-3)
+   - 7.4 [UC-4: Style article text](#uc-4)
+   - 7.5 [UC-5: Manage page layout](#uc-5)
+   - 7.6 [UC-6: Manage advertisements](#uc-6)
 
 ---
 
@@ -35,7 +42,7 @@ The goal of this project is to build software for creating multi-page periodical
 
 Stage 1 is being developed by a team of three people and covers a single-user workflow: putting together an issue's cover, articles, table of contents, styling, page layout and advertisements, from a blank issue to a print-ready result. This document describes Stage 1 only.
 
-Section 6 shows the same functionality grouped by the role that would normally use it: Editor, Journalist and Layout Designer. In Stage 1 a single user takes on all three roles; the split becomes relevant if the application is later extended to a multi-user workflow.
+Section 6 shows this functionality as a use case diagram, grouped by role: Editor, Journalist and Layout Designer. Section 7 describes each use case in detail. In Stage 1 a single user takes on all three roles; the split becomes relevant if the application is later extended to a multi-user workflow.
 
 ## 2. Glossary
 
@@ -51,7 +58,7 @@ Section 6 shows the same functionality grouped by the role that would normally u
 
 ## 3. Functional Requirements
 
-The functional requirements are grouped into six areas of functionality Stage 1 must cover. Each group lists its requirements, then describes the corresponding use case step by step: the responsible role, a precondition, a postcondition, and both a successful and an unsuccessful flow.
+The functional requirements are grouped into six areas of functionality Stage 1 must cover. Section 7 describes the use case that corresponds to each group in detail: the responsible role, a precondition, a postcondition, and both a successful and an unsuccessful flow.
 
 ### 3.1 Cover
 
@@ -59,7 +66,86 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 |---|---|
 | FR-1 | The user can set up an issue's cover: title, issue number, issue date, and a cover image. |
 
-**<a id="uc-1"></a>UC-1: Set up cover**<br>
+*See [UC-1](#uc-1) in Section 7 for the detailed use case.*
+
+### 3.2 Articles
+
+| ID | Requirement |
+|---|---|
+| FR-2 | The user can create, edit and delete articles, each with a title, author, text and images. |
+
+*See [UC-2](#uc-2) in Section 7 for the detailed use case.*
+
+### 3.3 Table of contents
+
+| ID | Requirement |
+|---|---|
+| FR-3 | The system generates a table of contents from the issue's articles. |
+| FR-4 | The table of contents updates automatically whenever articles are added, removed, edited or moved - no manual correction of page numbers. |
+
+*See [UC-3](#uc-3) in Section 7 for the detailed use case.*
+
+### 3.4 Styling
+
+| ID | Requirement |
+|---|---|
+| FR-5 | The user can set text layout and styling for article text - font size and font weight. |
+| FR-6 | The user can define a page template and reuse it across pages. |
+
+*See [UC-4](#uc-4) in Section 7 for the detailed use case.*
+
+### 3.5 Page layout
+
+| ID | Requirement |
+|---|---|
+| FR-7 | The user can lay out article text in columns on a page. |
+| FR-8 | The user can place images on a page. |
+| FR-9 | Page numbers are generated automatically. |
+| FR-10 | Each page shows a header/footer containing the issue number, publication date and similar auxiliary information. |
+| FR-11 | The user can configure a page's margins. |
+
+*See [UC-5](#uc-5) in Section 7 for the detailed use case.*
+
+### 3.6 Advertisements
+
+| ID | Requirement |
+|---|---|
+| FR-12 | The user can add a text-field advertisement block to a page. |
+| FR-13 | The user can add an image-based advertisement block to a page. |
+
+*See [UC-6](#uc-6) in Section 7 for the detailed use case.*
+
+## 4. Non-Functional Requirements
+
+The requirements below describe the platform, deployment and resource characteristics the application must meet, rather than a single feature.
+
+| ID | Requirement |
+|---|---|
+| NFR-1 | Platform: the application is a native desktop application, not a web application; it runs on the Java 21 runtime on Windows and Linux. |
+| NFR-2 | Hosting: the application requires no external hosting or server infrastructure; it runs entirely on the user's local machine. |
+| NFR-3 | Data storage: issue data is stored in local JSON files; the application does not use a database server. |
+| NFR-4 | Hardware requirements: the application must run on a machine with at least a dual-core CPU and 4 GB of RAM, typical of a modern laptop or desktop. |
+| NFR-5 | Network: Stage 1 does not require network access or a minimum bandwidth; the application works fully offline. |
+| NFR-6 | Performance: recalculating the table of contents after an edit must stay fast enough not to interrupt the user, even for an issue of 30 to 40 pages. |
+
+## 5. Technology Stack
+
+Stage 1 is a single-user desktop application built by three developers, which keeps the stack intentionally small.
+
+To be completed...
+
+## 6. Use Case Diagram
+
+The diagram below is a UML use case diagram built from the functional requirement groups in Section 3. It shows three role-based actors: an Editor, responsible for the cover, the table of contents and advertisements; a Journalist, responsible for articles; and a Layout Designer, responsible for text styling and page layout. Each use case corresponds to one of the six requirement groups above. In Stage 1 a single user takes on all three roles; they are kept separate here to show which group of requirements each role is responsible for.
+
+<img width="500" height="604" alt="usecase_diagram" src="https://github.com/user-attachments/assets/cae04860-df89-47f8-b772-00681dc50c74" />
+
+## 7. Use Cases
+
+This section describes each use case in detail: the actor responsible, a precondition, a postcondition, and both a successful and an unsuccessful flow. Each use case corresponds to one of the functional requirement groups in Section 3.
+
+### 7.1 <a id="uc-1"></a>UC-1: Set up cover
+
 **Actor:** Editor<br>
 **Precondition:** An issue has been created and is open for editing.
 
@@ -81,13 +167,8 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 
 **Postcondition:** The cover keeps its previous data, no invalid file is saved.
 
-### 3.2 Articles
+### 7.2 <a id="uc-2"></a>UC-2: Manage articles
 
-| ID | Requirement |
-|---|---|
-| FR-2 | The user can create, edit and delete articles, each with a title, author, text and images. |
-
-**<a id="uc-2"></a>UC-2: Manage articles**<br>
 **Actor:** Journalist<br>
 **Precondition:** An issue is open for editing.
 
@@ -110,14 +191,10 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 
 **Postcondition:** No incomplete article is added to the issue.
 
-### 3.3 Table of contents
+*Editing an existing article follows the same steps, with the window pre-filled with the article's current data. Deleting an article removes it from the article list; both actions also regenerate the table of contents (see [UC-3](#uc-3)).*
 
-| ID | Requirement |
-|---|---|
-| FR-3 | The system generates a table of contents from the issue's articles. |
-| FR-4 | The table of contents updates automatically whenever articles are added, removed, edited or moved - no manual correction of page numbers. |
+### 7.3 <a id="uc-3"></a>UC-3: Manage table of contents
 
-**<a id="uc-3"></a>UC-3: Manage table of contents**<br>
 **Actor:** Editor<br>
 **Precondition:** An issue contains at least one article.
 
@@ -139,14 +216,8 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 
 **Postcondition:** The table of contents keeps its automatically generated values, unaffected by the attempted edit.
 
-### 3.4 Styling
+### 7.4 <a id="uc-4"></a>UC-4: Style article text
 
-| ID | Requirement |
-|---|---|
-| FR-5 | The user can set text layout and styling for article text - font size and font weight. |
-| FR-6 | The user can define a page template and reuse it across pages. |
-
-**<a id="uc-4"></a>UC-4: Style article text**<br>
 **Actor:** Layout Designer<br>
 **Precondition:** An article exists in the issue and contains text.
 
@@ -168,17 +239,8 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 
 **Postcondition:** The text keeps its previous style, no invalid value is applied.
 
-### 3.5 Page layout
+### 7.5 <a id="uc-5"></a>UC-5: Manage page layout
 
-| ID | Requirement |
-|---|---|
-| FR-7 | The user can lay out article text in columns on a page. |
-| FR-8 | The user can place images on a page. |
-| FR-9 | Page numbers are generated automatically. |
-| FR-10 | Each page shows a header/footer containing the issue number, publication date and similar auxiliary information. |
-| FR-11 | The user can configure a page's margins. |
-
-**<a id="uc-5"></a>UC-5: Manage page layout**<br>
 **Actor:** Layout Designer<br>
 **Precondition:** An issue contains at least one page.
 
@@ -186,7 +248,7 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 |---|---|
 | 1 | Layout Designer opens the page layout view for a page. |
 | 2 | Layout Designer sets the number of text columns. |
-| 3 | Layout Designer places article and advertisement blocks on the page (see [UC-2](#uc-2), [UC-6](#uc-6)). |
+| 3 | Layout Designer places article blocks, advertisement blocks and standalone images on the page (see [UC-2](#uc-2), [UC-6](#uc-6)). |
 | 4 | Layout Designer sets the page's margins. |
 | 5 | Layout Designer applies a saved page template, if one exists (see [UC-4](#uc-4)). |
 | 6 | System updates the page number and header/footer automatically. |
@@ -201,14 +263,8 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 
 **Postcondition:** The page layout remains unchanged, the block is not placed outside the boundaries.
 
-### 3.6 Advertisements
+### 7.6 <a id="uc-6"></a>UC-6: Manage advertisements
 
-| ID | Requirement |
-|---|---|
-| FR-12 | The user can add a text-field advertisement block to a page. |
-| FR-13 | The user can add an image-based advertisement block to a page. |
-
-**<a id="uc-6"></a>UC-6: Manage advertisements**<br>
 **Actor:** Editor<br>
 **Precondition:** An issue contains at least one page.
 
@@ -228,27 +284,3 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 | 3 | System detects the empty advertisement and shows an error message. |
 
 **Postcondition:** No empty advertisement block is added to the issue.
-
-## 4. Non-Functional Requirements
-
-The requirements below do not describe a single feature but a quality the whole application must have.
-
-| ID | Requirement |
-|---|---|
-| NFR-1 | A user should be able to assemble a basic issue (cover plus a few articles) without reading a manual first. |
-| NFR-2 | A page template applied to two different pages must produce identical margins, columns and header/footer placement on both. |
-| NFR-3 | Recalculating the table of contents after an edit must stay fast enough not to interrupt the user, even for an issue of 30 to 40 pages. |
-| NFR-4 | Issue data must be saved regularly so that closing and reopening the application does not lose unsaved work for more than a short interval. |
-| NFR-5 | An exported file must open correctly in at least one common PDF viewer and match the on-screen layout. |
-
-## 5. Technology Stack
-
-Stage 1 is a single-user desktop application built by three developers, which keeps the stack intentionally small.
-
-To be completed...
-
-## 6. Use Case Diagram
-
-The diagram below is a UML use case diagram built from the functional requirement groups in Section 3. It shows three role-based actors: an Editor, responsible for the cover, the table of contents and advertisements; a Journalist, responsible for articles; and a Layout Designer, responsible for text styling and page layout. Each use case corresponds to one of the six requirement groups above. In Stage 1 a single user takes on all three roles; they are kept separate here to show which group of requirements each role is responsible for.
-
-<img width="500" height="604" alt="usecase_diagram" src="https://github.com/user-attachments/assets/e070d7ec-0b54-4f82-9f62-43d1e41c211e" />
