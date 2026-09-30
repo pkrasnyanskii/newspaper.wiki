@@ -76,9 +76,9 @@ The requirements below describe the platform, deployment and resource characteri
 
 | ID | Requirement |
 |---|---|
-| NFR-1 | Platform: the application is a native desktop application, not a web application; it runs on the Java 21 runtime on Windows and Linux. |
+| NFR-1 | Platform: the application is a native desktop application, not a web application, and must run on both Windows and Linux. |
 | NFR-2 | Hosting: the application requires no external hosting or server infrastructure; it runs entirely on the user's local machine. |
-| NFR-3 | Data storage: issue data is stored in local JSON files; the application does not use a database server. |
+| NFR-3 | Data storage: issue data must be stored locally on the user's machine; the application does not require a database server. |
 | NFR-4 | Hardware requirements: the application must run on a machine with at least a dual-core CPU and 4 GB of RAM, typical of a modern laptop or desktop. |
 | NFR-5 | Network: Stage 1 does not require network access or a minimum bandwidth; the application works fully offline. |
 | NFR-6 | Performance: recalculating the table of contents after an edit must stay fast enough not to interrupt the user, even for an issue of 30 to 40 pages. |
