@@ -59,7 +59,7 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 |---|---|
 | FR-1 | The user can set up an issue's cover: title, issue number, issue date, and a cover image. |
 
-**UC-1: Set up cover**<br>
+**<a id="uc-1"></a>UC-1: Set up cover**<br>
 **Actor:** Editor<br>
 **Precondition:** An issue has been created and is open for editing.
 
@@ -87,7 +87,7 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 |---|---|
 | FR-2 | The user can create, edit and delete articles, each with a title, author, text and images. |
 
-**UC-2: Manage articles**<br>
+**<a id="uc-2"></a>UC-2: Manage articles**<br>
 **Actor:** Journalist<br>
 **Precondition:** An issue is open for editing.
 
@@ -97,7 +97,7 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 | 2 | Journalist enters a title, author name and body text. |
 | 3 | Journalist optionally adds one or more images to the article. |
 | 4 | Journalist saves the article. |
-| 5 | System adds the article to the issue and regenerates the table of contents (see UC-3). |
+| 5 | System adds the article to the issue and regenerates the table of contents (see [UC-3](#uc-3)). |
 
 **Postcondition:** The new article is part of the issue and appears in the table of contents.
 
@@ -117,7 +117,7 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 | FR-3 | The system generates a table of contents from the issue's articles. |
 | FR-4 | The table of contents updates automatically whenever articles are added, removed, edited or moved - no manual correction of page numbers. |
 
-**UC-3: Manage table of contents**<br>
+**<a id="uc-3"></a>UC-3: Manage table of contents**<br>
 **Actor:** Editor<br>
 **Precondition:** An issue contains at least one article.
 
@@ -125,7 +125,7 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 |---|---|
 | 1 | Editor opens the table of contents view. |
 | 2 | System lists every article's title together with its current page number. |
-| 3 | Editor adds, removes or moves an article (see UC-2). |
+| 3 | Editor adds, removes or moves an article (see [UC-2](#uc-2)). |
 | 4 | System updates the table of contents automatically to match the new layout. |
 
 **Postcondition:** The table of contents matches the current set and order of articles.
@@ -146,7 +146,7 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 | FR-5 | The user can set text layout and styling for article text - font size and font weight. |
 | FR-6 | The user can define a page template and reuse it across pages. |
 
-**UC-4: Style article text**<br>
+**<a id="uc-4"></a>UC-4: Style article text**<br>
 **Actor:** Layout Designer<br>
 **Precondition:** An article exists in the issue and contains text.
 
@@ -155,7 +155,7 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 | 1 | Layout Designer selects a block of article text. |
 | 2 | Layout Designer opens the text style panel. |
 | 3 | Layout Designer sets a font size and font weight for the selection. |
-| 4 | Layout Designer optionally saves the layout as a reusable page template (see UC-5). |
+| 4 | Layout Designer optionally saves the layout as a reusable page template (see [UC-5](#uc-5)). |
 | 5 | System applies the style to the selected text. |
 
 **Postcondition:** The selected text is displayed with the chosen font size and weight.
@@ -178,7 +178,7 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 | FR-10 | Each page shows a header/footer containing the issue number, publication date and similar auxiliary information. |
 | FR-11 | The user can configure a page's margins. |
 
-**UC-5: Manage page layout**<br>
+**<a id="uc-5"></a>UC-5: Manage page layout**<br>
 **Actor:** Layout Designer<br>
 **Precondition:** An issue contains at least one page.
 
@@ -186,9 +186,9 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 |---|---|
 | 1 | Layout Designer opens the page layout view for a page. |
 | 2 | Layout Designer sets the number of text columns. |
-| 3 | Layout Designer places article and advertisement blocks on the page (see UC-2, UC-6). |
+| 3 | Layout Designer places article and advertisement blocks on the page (see [UC-2](#uc-2), [UC-6](#uc-6)). |
 | 4 | Layout Designer sets the page's margins. |
-| 5 | Layout Designer applies a saved page template, if one exists (see UC-4). |
+| 5 | Layout Designer applies a saved page template, if one exists (see [UC-4](#uc-4)). |
 | 6 | System updates the page number and header/footer automatically. |
 
 **Postcondition:** The page shows the chosen columns, margins, placed elements and the correct page number.
@@ -208,7 +208,7 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 | FR-12 | The user can add a text-field advertisement block to a page. |
 | FR-13 | The user can add an image-based advertisement block to a page. |
 
-**UC-6: Manage advertisements**<br>
+**<a id="uc-6"></a>UC-6: Manage advertisements**<br>
 **Actor:** Editor<br>
 **Precondition:** An issue contains at least one page.
 
@@ -216,7 +216,7 @@ The functional requirements are grouped into six areas of functionality Stage 1 
 |---|---|
 | 1 | Editor opens the "New advertisement" window. |
 | 2 | Editor chooses a text field, an image, or both for the advertisement. |
-| 3 | Editor places the advertisement block on a page (see UC-5). |
+| 3 | Editor places the advertisement block on a page (see [UC-5](#uc-5)). |
 | 4 | System saves the advertisement as part of the issue. |
 
 **Postcondition:** The advertisement block appears on the chosen page.
@@ -251,4 +251,4 @@ To be completed...
 
 The diagram below is a UML use case diagram built from the functional requirement groups in Section 3. It shows three role-based actors: an Editor, responsible for the cover, the table of contents and advertisements; a Journalist, responsible for articles; and a Layout Designer, responsible for text styling and page layout. Each use case corresponds to one of the six requirement groups above. In Stage 1 a single user takes on all three roles; they are kept separate here to show which group of requirements each role is responsible for.
 
-<img width="500" height="604" alt="usecase_diagram" src="https://github.com/user-attachments/assets/cae04860-df89-47f8-b772-00681dc50c74" />
+<img width="500" height="604" alt="usecase_diagram" src="https://github.com/user-attachments/assets/e070d7ec-0b54-4f82-9f62-43d1e41c211e" />
