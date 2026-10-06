@@ -93,7 +93,7 @@ To be completed...
 
 The diagram below is a UML use case diagram built from the functional requirement groups in Section 3. It shows three role-based actors: an Editor, responsible for the cover, the table of contents and advertisements; a Journalist, responsible for articles; and a Layout Designer, responsible for text styling and page layout. Each use case corresponds to one of the six requirement groups above. In Stage 1 a single user takes on all three roles; they are kept separate here to show which group of requirements each role is responsible for.
 
-<img width="500" height="604" alt="usecase_diagram" src="https://github.com/user-attachments/assets/cae04860-df89-47f8-b772-00681dc50c74" />
+<img width="600" height="704" alt="image" src="https://github.com/user-attachments/assets/7871d31d-3212-497c-bf6b-94195710b94f" />
 
 ## 7. Use Cases
 
