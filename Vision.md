@@ -81,7 +81,8 @@ The requirements below describe the platform, deployment and resource characteri
 | NFR-3 | Data storage: issue data must be stored locally on the user's machine; the application does not require a database server. |
 | NFR-4 | Hardware requirements: the application must run on a machine with at least a dual-core CPU and 4 GB of RAM, typical of a modern laptop or desktop. |
 | NFR-5 | Network: Stage 1 does not require network access or a minimum bandwidth; the application works fully offline. |
-| NFR-6 | Performance: recalculating the table of contents after an edit must stay fast enough not to interrupt the user, even for an issue of 30 to 40 pages. |
+| NFR-6 | Performance: recalculating the table of contents after an edit must complete within 1 second, so the user's editing flow is not interrupted. |
+| NFR-7 | Data safety: in the event of an application crash or unexpected shutdown, no more than 5 minutes of unsaved edits may be lost; the application must autosave the current issue to a local recovery file at least every 5 minutes and offer to restore it on the next launch.
 
 ## 5. Technology Stack
 
