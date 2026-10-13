@@ -20,13 +20,15 @@ NSU FIT
 4. [Non-Functional Requirements](#4-non-functional-requirements)
 5. [Technology Stack](#5-technology-stack)
 6. [Use Case Diagram](#6-use-case-diagram)
-7. [Use Cases](#7-use-cases)
-   - 7.1 [UC-1: Set up cover](#uc-1)
-   - 7.2 [UC-2: Manage articles](#uc-2)
-   - 7.3 [UC-3: Manage table of contents](#uc-3)
-   - 7.4 [UC-4: Style article text](#uc-4)
-   - 7.5 [UC-5: Manage page layout](#uc-5)
-   - 7.6 [UC-6: Manage advertisements](#uc-6)
+7. [System Design](#7-system-design)
+   - 7.1 [Class Diagram](#7-1-class-diagram)
+8. [Use Cases](#8-use-cases)
+   - 8.1 [UC-1: Set up cover](#uc-1)
+   - 8.2 [UC-2: Manage articles](#uc-2)
+   - 8.3 [UC-3: Manage table of contents](#uc-3)
+   - 8.4 [UC-4: Style article text](#uc-4)
+   - 8.5 [UC-5: Manage page layout](#uc-5)
+   - 8.6 [UC-6: Manage advertisements](#uc-6)
 
 ---
 
@@ -36,7 +38,7 @@ The goal of this project is to build software for creating multi-page periodical
 
 Stage 1 is being developed by a team of three people and covers a single-user workflow: putting together an issue's cover, articles, table of contents, styling, page layout and advertisements, from a blank issue to a print-ready result. This document describes Stage 1 only.
 
-Section 6 shows this functionality as a use case diagram, grouped by role: Editor, Journalist and Layout Designer. Section 7 describes each use case in detail. In Stage 1 a single user takes on all three roles; the split becomes relevant if the application is later extended to a multi-user workflow.
+Section 6 shows this functionality as a use case diagram, grouped by role: Editor, Journalist and Layout Designer. Section 7 describes the system design as a class diagram, and Section 8 describes each use case in detail. In Stage 1 a single user takes on all three roles; the split becomes relevant if the application is later extended to a multi-user workflow.
 
 ## 2. Glossary
 
@@ -52,7 +54,7 @@ Section 6 shows this functionality as a use case diagram, grouped by role: Edito
 
 ## 3. Functional Requirements
 
-The table below lists every functional requirement, the area of functionality it belongs to, and the use case in Section 7 that describes it step by step.
+The table below lists every functional requirement, the area of functionality it belongs to, and the use case in Section 8 that describes it step by step.
 
 | ID | Type | Requirement | Use Case |
 |---|---|---|---|
@@ -76,13 +78,13 @@ The requirements below describe the platform, deployment and resource characteri
 
 | ID | Requirement |
 |---|---|
-| NFR-1 | Platform: the application is a native desktop application, not a web application, and must run on both Windows and Linux. |
+| NFR-1 | Platform: the application is a native desktop application, not a web application, and must run on Windows 11 (version 23H2 or later, x64) and on Linux - Ubuntu 24.04 LTS and Debian 12 (x86-64). |
 | NFR-2 | Hosting: the application requires no external hosting or server infrastructure; it runs entirely on the user's local machine. |
 | NFR-3 | Data storage: issue data must be stored locally on the user's machine; the application does not require a database server. |
 | NFR-4 | Hardware requirements: the application must run on a machine with at least a dual-core CPU and 4 GB of RAM, typical of a modern laptop or desktop. |
 | NFR-5 | Network: Stage 1 does not require network access or a minimum bandwidth; the application works fully offline. |
 | NFR-6 | Performance: recalculating the table of contents after an edit must complete within 1 second, so the user's editing flow is not interrupted. |
-| NFR-7 | Data safety: in the event of an application crash or unexpected shutdown, no more than 5 minutes of unsaved edits may be lost; the application must autosave the current issue to a local recovery file at least every 5 minutes and offer to restore it on the next launch.
+| NFR-7 | Data safety: in the event of an application crash or unexpected shutdown, no more than 5 minutes of unsaved edits may be lost; the application must autosave the current issue to a local recovery file at least every 5 minutes and offer to restore it on the next launch. |
 
 ## 5. Technology Stack
 
@@ -94,13 +96,35 @@ To be completed...
 
 The diagram below is a UML use case diagram built from the functional requirement groups in Section 3. It shows three role-based actors: an Editor, responsible for the cover, the table of contents and advertisements; a Journalist, responsible for articles; and a Layout Designer, responsible for text styling and page layout. Each use case corresponds to one of the six requirement groups above. In Stage 1 a single user takes on all three roles; they are kept separate here to show which group of requirements each role is responsible for.
 
-<img width="600" height="704" alt="image" src="https://github.com/user-attachments/assets/7871d31d-3212-497c-bf6b-94195710b94f" />
+<img alt="Use case diagram" src="diagrams/usecase_diagram.png" width="720" />
 
-## 7. Use Cases
+## 7. System Design
 
-This section describes each use case in detail: the actor responsible, a precondition, a postcondition, and both a successful and an unsuccessful flow. Each use case corresponds to one of the functional requirement groups in Section 3.
+This section describes the structure of the system as a UML class diagram. The classes and their operations are derived from the use cases in Section 8: every step that a Journalist, Editor or Layout Designer performs in UC-1 to UC-6 is covered by a public operation of one of the classes below. At this stage only public operations are shown. Simple value types (`Date`, `File`, `Image`, `Position`, `Size`, `Margins`, `Rectangle`, `TextRange`, `FontWeight`) are treated as data types and are not drawn as separate classes.
 
-### 7.1 <a id="uc-1"></a>UC-1: Set up cover
+### 7.1 <a id="7-1-class-diagram"></a>Class Diagram
+
+<img alt="Class diagram" src="diagrams/class_diagram.png" width="100%" />
+
+The main classes of the diagram:
+
+| Class | Responsibility | Use Cases |
+|---|---|---|
+| Issue | The edition being prepared. Owns its cover, pages, articles, advertisements, page templates and table of contents; renumbers pages and triggers regeneration of the table of contents. | UC-1, UC-2, UC-3, UC-5, UC-6 |
+| Cover | Title and cover image of the issue; rejects files that are not a supported image format. | UC-1 |
+| Article | A page element with a title, author, text and images; validates that the title is not empty and applies text styles. | UC-2, UC-4 |
+| TableOfContents, TocEntry | The list of article titles and page numbers, regenerated automatically; entries are read-only. | UC-3 |
+| TextStyle | A named combination of font size and font weight; checks the allowed font size range. | UC-4 |
+| Page | One page of the issue: columns, margins, page number, header/footer and the elements placed on it; refuses placements outside the printable area. | UC-5 |
+| PageTemplate | A reusable set of layout choices that can be applied to a page. | UC-4, UC-5 |
+| PageElement | Abstract base class for everything that can be placed on a page (position, size). | UC-5 |
+| Advertisement | A page element made of a text field, an image, or both; detects an empty advertisement. | UC-6 |
+
+## 8. Use Cases
+
+This section describes each use case in detail: the actor responsible, a precondition, a postcondition, and both a successful and an unsuccessful flow. Each use case corresponds to one of the functional requirement groups in Section 3. Each use case is followed by a UML sequence diagram that shows how the objects of the classes from Section 7 interact to carry out the use case. The messages are the public operations from the class diagram; `alt` fragments show the unsuccessful flow, `opt` fragments optional steps and `loop` fragments repeated steps.
+
+### 8.1 <a id="uc-1"></a>UC-1: Set up cover
 
 **Actor:** Editor<br>
 **Precondition:** An issue has been created and is open for editing.
@@ -123,7 +147,11 @@ This section describes each use case in detail: the actor responsible, a precond
 
 **Postcondition:** The cover keeps its previous data, no invalid file is saved.
 
-### 7.2 <a id="uc-2"></a>UC-2: Manage articles
+**Sequence diagram - UC-1: Set up cover**
+
+<img alt="Sequence diagram UC-1: Set up cover" src="diagrams/sequence_uc1.png" />
+
+### 8.2 <a id="uc-2"></a>UC-2: Manage articles
 
 **Actor:** Journalist<br>
 **Precondition:** An issue is open for editing.
@@ -149,7 +177,11 @@ This section describes each use case in detail: the actor responsible, a precond
 
 *Editing an existing article follows the same steps, with the window pre-filled with the article's current data. Deleting an article removes it from the article list; both actions also regenerate the table of contents (see [UC-3](#uc-3)).*
 
-### 7.3 <a id="uc-3"></a>UC-3: Manage table of contents
+**Sequence diagram - UC-2: Manage articles**
+
+<img alt="Sequence diagram UC-2: Manage articles" src="diagrams/sequence_uc2.png" />
+
+### 8.3 <a id="uc-3"></a>UC-3: Manage table of contents
 
 **Actor:** Editor<br>
 **Precondition:** An issue contains at least one article.
@@ -172,7 +204,11 @@ This section describes each use case in detail: the actor responsible, a precond
 
 **Postcondition:** The table of contents keeps its automatically generated values, unaffected by the attempted edit.
 
-### 7.4 <a id="uc-4"></a>UC-4: Style article text
+**Sequence diagram - UC-3: Manage table of contents**
+
+<img alt="Sequence diagram UC-3: Manage table of contents" src="diagrams/sequence_uc3.png" />
+
+### 8.4 <a id="uc-4"></a>UC-4: Style article text
 
 **Actor:** Layout Designer<br>
 **Precondition:** An article exists in the issue and contains text.
@@ -195,7 +231,11 @@ This section describes each use case in detail: the actor responsible, a precond
 
 **Postcondition:** The text keeps its previous style, no invalid value is applied.
 
-### 7.5 <a id="uc-5"></a>UC-5: Manage page layout
+**Sequence diagram - UC-4: Style article text**
+
+<img alt="Sequence diagram UC-4: Style article text" src="diagrams/sequence_uc4.png" />
+
+### 8.5 <a id="uc-5"></a>UC-5: Manage page layout
 
 **Actor:** Layout Designer<br>
 **Precondition:** An issue contains at least one page.
@@ -219,7 +259,11 @@ This section describes each use case in detail: the actor responsible, a precond
 
 **Postcondition:** The page layout remains unchanged, the block is not placed outside the boundaries.
 
-### 7.6 <a id="uc-6"></a>UC-6: Manage advertisements
+**Sequence diagram - UC-5: Manage page layout**
+
+<img alt="Sequence diagram UC-5: Manage page layout" src="diagrams/sequence_uc5.png" />
+
+### 8.6 <a id="uc-6"></a>UC-6: Manage advertisements
 
 **Actor:** Editor<br>
 **Precondition:** An issue contains at least one page.
@@ -240,3 +284,7 @@ This section describes each use case in detail: the actor responsible, a precond
 | 3 | System detects the empty advertisement and shows an error message. |
 
 **Postcondition:** No empty advertisement block is added to the issue.
+
+**Sequence diagram - UC-6: Manage advertisements**
+
+<img alt="Sequence diagram UC-6: Manage advertisements" src="diagrams/sequence_uc6.png" />
