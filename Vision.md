@@ -98,7 +98,15 @@ The requirements below describe the platform, deployment and resource characteri
 
 Stage 1 is a single-user desktop application built by three developers, which keeps the stack intentionally small.
 
-To be completed...
+| Area | Choice | Rationale |
+|---|---|---|
+| Language | Java 21 (LTS) | One code base for Windows and Linux (NFR-1). |
+| User interface | JavaFX 21 | Cross-platform desktop UI toolkit for Java (NFR-1). |
+| Domain model | Plain Java classes from the class diagram (Section 7) | The domain logic does not depend on the UI, storage or PDF libraries and can be tested on its own. |
+| Data storage | Local issue file: JSON (Jackson) and images packed into a ZIP archive | No database server is needed (NFR-3); the same format is used for the autosave recovery file (NFR-7). |
+| PDF export | Apache PDFBox 3 | Open-source library for generating print-ready PDF files (FR-17). |
+| Testing | JUnit 5 | Standard unit testing framework for Java. |
+| Build and packaging | Gradle, jpackage | jpackage builds installers for Windows and Linux with a bundled Java runtime (NFR-1, NFR-2). |
 
 ## 6. Use Case Diagram
 
@@ -134,7 +142,7 @@ The main classes of the diagram:
 
 ## 8. Use Cases
 
-This section describes each use case in detail: the actor responsible, a precondition, a postcondition, and both a successful and an unsuccessful flow. Each use case covers one or more functional requirements from Section 3. Each use case is followed by a UML sequence diagram that shows how the objects of the classes from Section 7 interact to carry out the use case. The messages are the public operations from the class diagram; `alt` fragments show the unsuccessful flow, `opt` fragments optional steps and `loop` fragments repeated steps.
+This section describes each use case in detail: the actor responsible, a precondition, a postcondition, and both a successful and an unsuccessful flow. Each use case covers one or more functional requirements from Section 3. Each use case is followed by a UML sequence diagram that shows how the objects of the classes from Section 7 interact to carry out the use case. The messages are the public operations from the class diagram; `alt` fragments show the unsuccessful flow, `opt` fragments optional steps and `loop` fragments repeated steps. Below the sequence diagram, a user interface sketch shows the windows the user works with in the successful and unsuccessful flows; the numbered black circles refer to the step numbers in the flow tables.
 
 ### 8.1 <a id="uc-1"></a>UC-1: Set up cover
 
@@ -162,6 +170,10 @@ This section describes each use case in detail: the actor responsible, a precond
 **Sequence diagram - UC-1: Set up cover**
 
 <img alt="Sequence diagram UC-1: Set up cover" src="diagrams/sequence_uc1.png" />
+
+**User interface sketch - UC-1: Set up cover**
+
+<img alt="User interface sketch UC-1: Set up cover" src="diagrams/ui_uc1.png" width="100%" />
 
 ### 8.2 <a id="uc-2"></a>UC-2: Manage articles
 
@@ -193,6 +205,10 @@ This section describes each use case in detail: the actor responsible, a precond
 
 <img alt="Sequence diagram UC-2: Manage articles" src="diagrams/sequence_uc2.png" />
 
+**User interface sketch - UC-2: Manage articles**
+
+<img alt="User interface sketch UC-2: Manage articles" src="diagrams/ui_uc2.png" width="100%" />
+
 ### 8.3 <a id="uc-3"></a>UC-3: Manage table of contents
 
 **Actor:** Editor<br>
@@ -220,6 +236,10 @@ This section describes each use case in detail: the actor responsible, a precond
 
 <img alt="Sequence diagram UC-3: Manage table of contents" src="diagrams/sequence_uc3.png" />
 
+**User interface sketch - UC-3: Manage table of contents**
+
+<img alt="User interface sketch UC-3: Manage table of contents" src="diagrams/ui_uc3.png" width="100%" />
+
 ### 8.4 <a id="uc-4"></a>UC-4: Style article text
 
 **Actor:** Layout Designer<br>
@@ -245,6 +265,10 @@ This section describes each use case in detail: the actor responsible, a precond
 **Sequence diagram - UC-4: Style article text**
 
 <img alt="Sequence diagram UC-4: Style article text" src="diagrams/sequence_uc4.png" />
+
+**User interface sketch - UC-4: Style article text**
+
+<img alt="User interface sketch UC-4: Style article text" src="diagrams/ui_uc4.png" width="100%" />
 
 ### 8.5 <a id="uc-5"></a>UC-5: Manage page layout
 
@@ -276,6 +300,10 @@ This section describes each use case in detail: the actor responsible, a precond
 
 <img alt="Sequence diagram UC-5: Manage page layout" src="diagrams/sequence_uc5.png" />
 
+**User interface sketch - UC-5: Manage page layout**
+
+<img alt="User interface sketch UC-5: Manage page layout" src="diagrams/ui_uc5.png" width="100%" />
+
 ### 8.6 <a id="uc-6"></a>UC-6: Manage advertisements
 
 **Actor:** Editor<br>
@@ -304,6 +332,10 @@ This section describes each use case in detail: the actor responsible, a precond
 
 <img alt="Sequence diagram UC-6: Manage advertisements" src="diagrams/sequence_uc6.png" />
 
+**User interface sketch - UC-6: Manage advertisements**
+
+<img alt="User interface sketch UC-6: Manage advertisements" src="diagrams/ui_uc6.png" width="100%" />
+
 ### 8.7 <a id="uc-7"></a>UC-7: Manage issue
 
 **Actor:** Editor<br>
@@ -330,6 +362,10 @@ This section describes each use case in detail: the actor responsible, a precond
 
 <img alt="Sequence diagram UC-7: Manage issue" src="diagrams/sequence_uc7.png" />
 
+**User interface sketch - UC-7: Manage issue**
+
+<img alt="User interface sketch UC-7: Manage issue" src="diagrams/ui_uc7.png" width="100%" />
+
 ### 8.8 <a id="uc-8"></a>UC-8: Export issue
 
 **Actor:** Editor<br>
@@ -354,3 +390,7 @@ This section describes each use case in detail: the actor responsible, a precond
 **Sequence diagram - UC-8: Export issue**
 
 <img alt="Sequence diagram UC-8: Export issue" src="diagrams/sequence_uc8.png" />
+
+**User interface sketch - UC-8: Export issue**
+
+<img alt="User interface sketch UC-8: Export issue" src="diagrams/ui_uc8.png" width="100%" />
