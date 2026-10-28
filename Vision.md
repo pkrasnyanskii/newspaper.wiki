@@ -22,6 +22,7 @@ NSU FIT
 6. [Use Case Diagram](#6-use-case-diagram)
 7. [System Design](#7-system-design)
    - 7.1 [Class Diagram](#7-1-class-diagram)
+   - 7.2 [Data Storage Model](#7-2-data-storage-model)
 8. [Use Cases](#8-use-cases)
    - 8.1 [UC-1: Set up cover](#uc-1)
    - 8.2 [UC-2: Manage articles](#uc-2)
@@ -40,7 +41,7 @@ The goal of this project is to build software for creating multi-page periodical
 
 Stage 1 is being developed by a team of three people and covers a single-user workflow: creating and saving an issue, putting together its cover, articles, table of contents, styling, page layout and advertisements, and exporting the result to a print-ready PDF. This document describes Stage 1 only.
 
-Section 6 shows this functionality as a use case diagram, grouped by role: Editor, Journalist and Layout Designer. Section 7 describes the system design as a class diagram, and Section 8 describes each use case in detail. In Stage 1 a single user takes on all three roles; the split becomes relevant if the application is later extended to a multi-user workflow.
+Section 6 shows this functionality as a use case diagram, grouped by role: Editor, Journalist and Layout Designer. Section 7 describes the system design as a class diagram and a data storage model, and Section 8 describes each use case in detail. In Stage 1 a single user takes on all three roles; the split becomes relevant if the application is later extended to a multi-user workflow.
 
 ## 2. Glossary
 
@@ -49,11 +50,13 @@ Section 6 shows this functionality as a use case diagram, grouped by role: Edito
 - **Article** - a piece of editorial content: a title, an author, body text and, optionally, images.
 - **Advertisement** - a block placed on a page, made of a text field, an image, or both.
 - **Page** - one printed sheet of an issue, with its own number, margins and a set of elements placed on it.
+- **Page format** - the paper size of the issue's pages, for example A4 or A3; all pages of an issue have the same format.
 - **Page element** - anything that can be placed on a page: an article, an advertisement or a standalone image block.
 - **Image block** - a standalone image placed on a page, not part of an article or an advertisement.
 - **Page template** - a saved set of layout choices (columns, margins, header/footer content) that can be reused on other pages.
 - **Text style** - a named combination of font size and font weight applied to a block of article text.
 - **Table of contents** - a list of article titles and their page numbers, generated from the current layout of the issue.
+- **Issue file** - a local `.issue` file that stores one issue: a ZIP archive with the issue's JSON document and all images it uses (see [Section 7.2](#7-2-data-storage-model)).
 - **Recovery file** - a local copy of the open issue written automatically by autosave, used to restore unsaved edits after a crash.
 
 ## 3. Functional Requirements
@@ -79,6 +82,7 @@ The table below lists every functional requirement, the area of functionality it
 | FR-15 | Page layout | The user can add and remove pages; page numbers and headers/footers of all pages are updated automatically. | [UC-5](#uc-5) |
 | FR-16 | Issue | The user can create a new issue, save it to a local file and open a saved issue. The open issue is autosaved and can be restored after a crash (see NFR-7). | [UC-7](#uc-7) |
 | FR-17 | Issue | The user can export the issue to a print-ready PDF file. | [UC-8](#uc-8) |
+| FR-18 | Issue | When creating an issue, the user chooses its page format (for example A4 or A3); every page of the issue has this size. | [UC-7](#uc-7) |
 
 ## 4. Non-Functional Requirements
 
@@ -103,7 +107,7 @@ Stage 1 is a single-user desktop application built by three developers, which ke
 | Language | Java 21 (LTS) | One code base for Windows and Linux (NFR-1). |
 | User interface | JavaFX 21 | Cross-platform desktop UI toolkit for Java (NFR-1). |
 | Domain model | Plain Java classes from the class diagram (Section 7) | The domain logic does not depend on the UI, storage or PDF libraries and can be tested on its own. |
-| Data storage | Local issue file: JSON (Jackson) and images packed into a ZIP archive | No database server is needed (NFR-3); the same format is used for the autosave recovery file (NFR-7). |
+| Data storage | Local issue file: JSON (Jackson) and images packed into a ZIP archive (see [Section 7.2](#7-2-data-storage-model)) | No database server is needed (NFR-3); the same format is used for the autosave recovery file (NFR-7). |
 | PDF export | Apache PDFBox 3 | Open-source library for generating print-ready PDF files (FR-17). |
 | Testing | JUnit 5 | Standard unit testing framework for Java. |
 | Build and packaging | Gradle, jpackage | jpackage builds installers for Windows and Linux with a bundled Java runtime (NFR-1, NFR-2). |
@@ -116,7 +120,7 @@ The diagram below is a UML use case diagram built from the functional requiremen
 
 ## 7. System Design
 
-This section describes the structure of the system as a UML class diagram. The classes and their operations are derived from the use cases in Section 8: every step that a Journalist, Editor or Layout Designer performs in UC-1 to UC-8 is covered by a public operation of one of the classes below. At this stage only public operations are shown. Simple value types (`Date`, `File`, `Image`, `Position`, `Size`, `Margins`, `Rectangle`, `TextRange`, `FontWeight`) are treated as data types and are not drawn as separate classes.
+This section describes the structure of the system as a UML class diagram (7.1) and the model in which an issue is stored on disk (7.2). The classes and their operations are derived from the use cases in Section 8: every step that a Journalist, Editor or Layout Designer performs in UC-1 to UC-8 is covered by a public operation of one of the classes below. At this stage only public operations are shown. Simple value types (`Date`, `File`, `Image`, `Position`, `Size`, `Margins`, `Rectangle`, `TextRange`, `FontWeight`, `PageFormat`) are treated as data types and are not drawn as separate classes.
 
 ### 7.1 <a id="7-1-class-diagram"></a>Class Diagram
 
@@ -126,19 +130,161 @@ The main classes of the diagram:
 
 | Class | Responsibility | Use Cases |
 |---|---|---|
-| Issue | The edition being prepared. Owns its cover, pages, articles, advertisements, page templates and table of contents. All placements go through `placeElement`, so the issue regenerates the table of contents itself; `addPage`/`removePage` renumber pages and update headers/footers automatically. | UC-1, UC-2, UC-3, UC-5, UC-6, UC-7, UC-8 |
+| Issue | The edition being prepared. Owns its cover, pages, articles, advertisements, page templates and table of contents. All placements go through `placeElement`, so the issue regenerates the table of contents itself; `addPage`/`removePage` renumber pages and update headers/footers automatically. Holds the page format of the issue and passes its size to every page (`setPageFormat`, `addPage`). | UC-1, UC-2, UC-3, UC-5, UC-6, UC-7, UC-8 |
 | Cover | Title and cover image of the issue; rejects files that are not a supported image format. | UC-1 |
 | Article | A page element with a title, author, text and images; validates that the title is not empty and applies text styles. | UC-2, UC-4 |
 | StyledRange | A range of article text together with the text style applied to it; this is how an applied style is stored in the article. | UC-4 |
 | TableOfContents, TocEntry | The list of article titles and page numbers, regenerated automatically; entries are read-only. | UC-3 |
 | TextStyle | A named combination of font size and font weight; checks the allowed font size range. | UC-4 |
-| Page | One page of the issue: columns, margins, page number, header/footer and the elements placed on it; refuses placements outside the printable area. | UC-5, UC-6, UC-8 |
+| Page | One page of the issue: page size, columns, margins, page number, header/footer and the elements placed on it; the printable area is the page size minus the margins, and placements outside it are refused. | UC-5, UC-6, UC-7, UC-8 |
 | PageTemplate | A reusable set of layout choices (columns, margins, header/footer) that can be applied to a page. | UC-5 |
 | PageElement | Abstract base class for everything that can be placed on a page (position, size). Its page number is derived from the page it is placed on. | UC-5 |
 | Advertisement | A page element made of a text field, an image, or both; detects an empty advertisement. | UC-6 |
 | ImageElement | A standalone image block placed on a page. | UC-5 |
 | IssueStorage | Saves and opens issue files, autosaves the open issue to a recovery file and restores it after a crash. | UC-7 |
 | PdfExporter | Renders the cover and all pages of the issue into a print-ready PDF file. | UC-8 |
+
+### 7.2 <a id="7-2-data-storage-model"></a>Data Storage Model
+
+An issue is stored as a single local issue file with the `.issue` extension. The file is a ZIP archive with one JSON document that holds the whole object structure of the issue, and the image files the issue uses. The same format is used for the autosave recovery file (NFR-7). `IssueStorage` is the only class that reads and writes this format; the domain classes from Section 7.1 do not depend on it.
+
+**Why a file and not a database.** An issue is one document of 30 to 40 pages that the application always loads into memory as a whole and saves as a whole; there are no queries across issues, and in Stage 1 only one user edits an issue at a time. A JSON document maps directly onto the classes of the class diagram, needs no database server (NFR-3) and can be copied, sent or backed up as one file. An embedded database (for example SQLite) would add a relational schema and a mapping layer without solving a problem the application has in Stage 1.
+
+The diagram below shows the structure of an issue file as a UML class diagram. A composition means that one part is nested in another: a file inside the archive, or a JSON object inside another one. A dashed dependency is a reference by id (`templateId`) or by image path (`coverImage`, `image`, `images[]`). The labels on the compositions are the names of the JSON elements.
+
+<img alt="Data storage model" src="diagrams/storage_model.png" width="100%" />
+
+**File structure**
+
+```
+issue-42.issue              ZIP archive
+├── issue.json              the issue document: format, version and all objects of the issue
+├── images/
+│   ├── 3a7bd3e2….jpg        every image used in the issue,
+│   └── 9f86d081….png        named by the SHA-256 hash of its content
+└── recovery.json           only in the recovery file: path of the original issue file and autosave time
+```
+
+Each image is stored once, under the SHA-256 hash of its content: the same image used on the cover and in an article takes space only once, file names never collide, and an image that is no longer used is simply not written on the next save. Images are stored in the archive without compression, since JPEG and PNG files are already compressed.
+
+**Document structure.** `issue.json` follows the composition hierarchy of the class diagram: the `Issue` object is the root and contains the objects it owns. The issue and every object that can be referenced from another object have a stable `id` (a UUID); references are stored as ids, never as copies of the object.
+
+| JSON element | Class | Stored fields |
+|---|---|---|
+| root object | Issue | `format`, `formatVersion`, `id`, `issueNumber`, `publicationDate`, `pageFormat` and the elements below |
+| `cover` | Cover | `title`, `coverImage` |
+| `templates[]` | PageTemplate | `id`, `name`, `columns`, `margins`, `headerFooterText` |
+| `articles[]` | Article | `id`, `title`, `author`, `text`, `images[]`, `styledRanges[]`, `position`, `size` |
+| `articles[].styledRanges[]` | StyledRange, TextStyle | `start`, `end` - the text range in `text`; `style` - the embedded text style: `fontSize`, `fontWeight` |
+| `advertisements[]` | Advertisement | `id`, `text`, `image` (`null` if the advertisement has only text), `position`, `size` |
+| `pages[]` | Page | `id`, `columns`, `margins`, `headerFooterText`, `templateId` (`null` if no template is used), `elements[]` - ids of the elements placed on the page, in drawing order, `imageElements[]` |
+| `pages[].imageElements[]` | ImageElement | `id`, `image`, `position`, `size`; a standalone image exists only on its page, so it is stored inside the page |
+
+The data types from Section 7 are stored as follows:
+
+| Data type | JSON form |
+|---|---|
+| `Date` | ISO 8601 string: `"2026-11-01"` |
+| `Image` | Path of the image inside the archive: `"images/<sha256>.jpg"` |
+| `Position` | `{ "x": 15, "y": 30 }` - millimetres from the top left corner of the page |
+| `Size` | `{ "width": 120, "height": 180 }` - millimetres |
+| `Margins` | `{ "top": 20, "right": 15, "bottom": 20, "left": 15 }` - millimetres |
+| `TextRange` | `start` and `end` - character offsets in the article text, `end` not included |
+| `FontWeight` | Name of the enum constant: `"NORMAL"`, `"BOLD"` |
+| `PageFormat` | `{ "name": "A4", "width": 210, "height": 297 }` - millimetres |
+
+Ids (`UUID` on the diagram) are stored as strings in the standard UUID form, and the autosave time in `recovery.json` (`DateTime`) as an ISO 8601 string, for example `"2026-11-01T14:05:00Z"`.
+
+Values that are derived from other data are not stored and are recomputed after the issue is opened, so a file can never contain values that contradict each other:
+
+- the page number of a page is its position in `pages[]` plus one (`renumberPages`);
+- the size of every page (`Page.pageSize`) is taken from the issue's `pageFormat`;
+- the page number of a page element is taken from the page whose `elements[]` lists it; an article or advertisement that no page lists is not placed;
+- the table of contents (`TableOfContents`, `TocEntry`) is regenerated from the articles and pages (FR-3, FR-4).
+
+`Rectangle` values (`getBounds`, `getPrintableArea`) are computed and `File` values are only passed to operations, so neither is stored.
+
+**Example** (ids and hashes are shortened):
+
+```json
+{
+  "format": "periodical-issue",
+  "formatVersion": 1,
+  "id": "0b9f6c1e…",
+  "issueNumber": 42,
+  "publicationDate": "2026-11-01",
+  "pageFormat": { "name": "A4", "width": 210, "height": 297 },
+  "cover": {
+    "title": "City Herald",
+    "coverImage": "images/3a7bd3e2….jpg"
+  },
+  "templates": [
+    {
+      "id": "c41d07aa…",
+      "name": "Three columns",
+      "columns": 3,
+      "margins": { "top": 20, "right": 15, "bottom": 20, "left": 15 },
+      "headerFooterText": "City Herald"
+    }
+  ],
+  "articles": [
+    {
+      "id": "7f3c92e0…",
+      "title": "New bridge opens",
+      "author": "A. Petrova",
+      "text": "The new bridge across the river opened on Monday. Traffic in the city centre…",
+      "images": ["images/9f86d081….png"],
+      "styledRanges": [
+        { "start": 0, "end": 49, "style": { "fontSize": 14, "fontWeight": "BOLD" } }
+      ],
+      "position": { "x": 15, "y": 30 },
+      "size": { "width": 120, "height": 180 }
+    }
+  ],
+  "advertisements": [
+    {
+      "id": "e2a9415b…",
+      "text": "Bakery on Main Street - fresh bread every morning",
+      "image": null,
+      "position": { "x": 140, "y": 230 },
+      "size": { "width": 55, "height": 40 }
+    }
+  ],
+  "pages": [
+    {
+      "id": "1d07b6f4…",
+      "columns": 3,
+      "margins": { "top": 20, "right": 15, "bottom": 20, "left": 15 },
+      "headerFooterText": "City Herald - No. 42 - 1 November 2026",
+      "templateId": "c41d07aa…",
+      "elements": ["7f3c92e0…", "b5e8c3d2…", "e2a9415b…"],
+      "imageElements": [
+        {
+          "id": "b5e8c3d2…",
+          "image": "images/3a7bd3e2….jpg",
+          "position": { "x": 140, "y": 30 },
+          "size": { "width": 55, "height": 70 }
+        }
+      ]
+    }
+  ]
+}
+```
+
+**Saving and opening.** The operations of `IssueStorage` work with this format as follows:
+
+| Operation | Behaviour |
+|---|---|
+| `save(issue, file)` | Writes the document and the images to a temporary file next to the target (`issue-42.issue.tmp`) and then replaces the target with an atomic rename. If writing fails, for example because the disk is full, the previous version of the file stays intact and the operation returns `false` (UC-7). |
+| `open(file)` | Reads the archive and checks it: `issue.json` is present, `format` is `"periodical-issue"`, `formatVersion` is supported, every referenced id and image exists, every element is listed on at most one page, and the objects pass the same checks as user input (for example `Article.isValid()`). If any check fails, the operation returns `null` and the file is not opened (UC-7, unsuccessful flow). Otherwise page numbers and the table of contents are recomputed. |
+| `autosave(issue)` | Every 5 minutes, if the issue has unsaved changes, writes it in the same format and in the same atomic way to the recovery file in the user's application data folder: `%LOCALAPPDATA%\PeriodicalPublishing\recovery.issue` on Windows, `~/.local/share/periodical-publishing/recovery.issue` on Linux. The recovery file also contains an entry `recovery.json` with the path of the issue file it belongs to (if the issue has been saved before) and the autosave time. |
+| `hasRecoveryFile()`, `restore()` | On launch, the application checks whether the recovery file exists; `restore()` reads it in the same way as `open()`. The recovery file is deleted after a successful save and when the application is closed normally. |
+
+**Format versions.** `formatVersion` is increased whenever the structure of `issue.json` changes. `IssueStorage` can read every earlier version by converting it step by step to the current one (version 1 to 2, 2 to 3 and so on) before mapping it to domain objects; a file with a newer version than the application supports is rejected with a message to update the application.
+
+**Mapping to the domain model.** `IssueStorage` maps the domain objects to a set of plain document records (Java records) that mirror `issue.json` one to one - the `IssueDocument` and `...Record` classes on the diagram above - and reads and writes these records with Jackson. The domain classes therefore carry no storage annotations, the class diagram in Section 7.1 does not change, and the mapping can be tested on its own: an issue that is saved and opened again must be equal to the original.
+
+**Towards a multi-user version.** Stage 1 is single-user, but the model keeps the way to a shared, server-based version open: every object has a stable UUID, so changes can be matched object by object; images are addressed by their content hash, so a client only has to upload images the server does not have yet; and the same JSON document can be stored on a server unchanged, for example in a JSONB column of a PostgreSQL database.
 
 ## 8. Use Cases
 
@@ -344,7 +490,7 @@ This section describes each use case in detail: the actor responsible, a precond
 | Step | Successful flow |
 |---|---|
 | 1 | On launch, the system checks for a recovery file and, if one exists, offers to restore it. |
-| 2 | Editor restores the recovered issue, opens a saved issue file or creates a new issue. |
+| 2 | Editor restores the recovered issue, opens a saved issue file or creates a new issue and chooses its page format. |
 | 3 | While the issue is open, the system autosaves it to the recovery file every 5 minutes. |
 | 4 | Editor saves the issue to a file. |
 
