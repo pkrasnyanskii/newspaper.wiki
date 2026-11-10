@@ -41,7 +41,7 @@ The goal of this project is to build software for creating multi-page periodical
 
 Stage 1 is being developed by a team of three people and covers a single-user workflow: creating and saving an issue, putting together its cover, articles, table of contents, styling, page layout and advertisements, and exporting the result to a print-ready PDF. This document describes Stage 1 only.
 
-Section 6 shows this functionality as a use case diagram, grouped by role: Editor, Journalist and Layout Designer. Section 7 describes the system design as a class diagram and a data storage model, and Section 8 describes each use case in detail. In Stage 1 a single user takes on all three roles; the split becomes relevant if the application is later extended to a multi-user workflow.
+Section 6 shows this functionality as a use case diagram with one actor: User. Section 7 describes the system design as a class diagram and a data storage model, and Section 8 describes each use case in detail. Separate staff roles and collaboration are reserved for Stage 2; the three developers of Stage 1 are the implementation team, not three application users.
 
 ## 2. Glossary
 
@@ -114,13 +114,13 @@ Stage 1 is a single-user desktop application built by three developers, which ke
 
 ## 6. Use Case Diagram
 
-The diagram below is a UML use case diagram built from the functional requirement groups in Section 3. It shows three role-based actors: an Editor, responsible for the issue as a whole (creating, saving, exporting), the cover, the table of contents and advertisements; a Journalist, responsible for articles; and a Layout Designer, responsible for text styling and page layout, including pages and page templates. Each main use case corresponds to one use case in Section 8; `<<include>>` marks steps that always happen (for example, regenerating the table of contents), `<<extend>>` marks optional steps. In Stage 1 a single user takes on all three roles; they are kept separate here to show which group of requirements each role is responsible for.
+The diagram below shows the eight top-level use cases from Section 8 and their single actor, User. One person can create and save an issue, write articles, prepare its layout and export it. The author name stored in an article is publication metadata, not a separate application account. Stage 1 has no user accounts, permissions or exchange of articles between different people.
 
 <img alt="Use case diagram" src="diagrams/usecase_diagram.png" width="720" />
 
 ## 7. System Design
 
-This section describes the structure of the system as a UML class diagram (7.1) and the model in which an issue is stored on disk (7.2). The classes and their operations are derived from the use cases in Section 8: every step that a Journalist, Editor or Layout Designer performs in UC-1 to UC-8 is covered by a public operation of one of the classes below. At this stage only public operations are shown. Simple value types (`Date`, `File`, `Image`, `Position`, `Size`, `Margins`, `Rectangle`, `TextRange`, `FontWeight`, `PageFormat`) are treated as data types and are not drawn as separate classes.
+This section describes the structure of the system as a UML class diagram (7.1) and the model in which an issue is stored on disk (7.2). The classes and their operations are derived from the use cases in Section 8: every step the user performs in UC-1 to UC-8 is covered by a public operation of one of the classes below. At this stage only public operations are shown. Simple value types (`Date`, `File`, `Image`, `Position`, `Size`, `Margins`, `Rectangle`, `TextRange`, `FontWeight`, `PageFormat`) are treated as data types and are not drawn as separate classes.
 
 ### 7.1 <a id="7-1-class-diagram"></a>Class Diagram
 
@@ -284,7 +284,7 @@ Values that are derived from other data are not stored and are recomputed after 
 
 **Mapping to the domain model.** `IssueStorage` maps the domain objects to a set of plain document records (Java records) that mirror `issue.json` one to one - the `IssueDocument` and `...Record` classes on the diagram above - and reads and writes these records with Jackson. The domain classes therefore carry no storage annotations, the class diagram in Section 7.1 does not change, and the mapping can be tested on its own: an issue that is saved and opened again must be equal to the original.
 
-**Towards a multi-user version.** Stage 1 is single-user, but the model keeps the way to a shared, server-based version open: every object has a stable UUID, so changes can be matched object by object; images are addressed by their content hash, so a client only has to upload images the server does not have yet; and the same JSON document can be stored on a server unchanged, for example in a JSONB column of a PostgreSQL database.
+**Stage 2: multi-user collaboration.** A later stage can introduce distinct staff accounts and roles, such as author and copy editor, with shared server-side storage so different people can work on an issue. Stage 1 does not implement authentication, permissions, synchronization or a server. Stable object UUIDs and content-addressed images in the current model may help with a later migration, but the server architecture is a separate Stage 2 design decision.
 
 ## 8. Use Cases
 
@@ -292,23 +292,23 @@ This section describes each use case in detail: the actor responsible, a precond
 
 ### 8.1 <a id="uc-1"></a>UC-1: Set up cover
 
-**Actor:** Editor<br>
+**Actor:** User<br>
 **Precondition:** An issue has been created and is open for editing.
 
 | Step | Successful flow |
 |---|---|
-| 1 | Editor opens the cover editing window. |
-| 2 | Editor enters the issue title, issue number and issue date. |
-| 3 | Editor selects an image file for the cover. |
+| 1 | User opens the cover editing window. |
+| 2 | User enters the issue title, issue number and issue date. |
+| 3 | User selects an image file for the cover. |
 | 4 | System saves the cover with the entered data and image. |
 
 **Postcondition:** The issue's cover shows the entered title, number, date and image.
 
 | Step | Unsuccessful flow |
 |---|---|
-| 1 | Editor opens the cover editing window. |
-| 2 | Editor enters the issue title, issue number and issue date. |
-| 3 | Editor selects a file that is not a supported image format. |
+| 1 | User opens the cover editing window. |
+| 2 | User enters the issue title, issue number and issue date. |
+| 3 | User selects a file that is not a supported image format. |
 | 4 | System rejects the file and shows an error message. |
 
 **Postcondition:** The cover keeps its previous data, no invalid file is saved.
@@ -323,25 +323,25 @@ This section describes each use case in detail: the actor responsible, a precond
 
 ### 8.2 <a id="uc-2"></a>UC-2: Manage articles
 
-**Actor:** Journalist<br>
+**Actor:** User<br>
 **Precondition:** An issue is open for editing.
 
 | Step | Successful flow |
 |---|---|
-| 1 | Journalist opens the "New article" window. |
-| 2 | Journalist enters a title, author name and body text. |
-| 3 | Journalist optionally adds one or more images to the article. |
-| 4 | Journalist saves the article. |
+| 1 | User opens the "New article" window. |
+| 2 | User enters a title, author name and body text. |
+| 3 | User optionally adds one or more images to the article. |
+| 4 | User saves the article. |
 | 5 | System adds the article to the issue and regenerates the table of contents (see [UC-3](#uc-3)). |
 
 **Postcondition:** The new article is part of the issue and appears in the table of contents (with "-" as its page number until it is placed on a page, see [UC-5](#uc-5)).
 
 | Step | Unsuccessful flow |
 |---|---|
-| 1 | Journalist opens the "New article" window. |
-| 2 | Journalist leaves the title field empty and saves the article. |
+| 1 | User opens the "New article" window. |
+| 2 | User leaves the title field empty and saves the article. |
 | 3 | System detects the missing title and shows an error message. |
-| 4 | Journalist stays in the editing window with the entered text preserved. |
+| 4 | User stays in the editing window with the entered text preserved. |
 
 **Postcondition:** No incomplete article is added to the issue.
 
@@ -357,12 +357,12 @@ This section describes each use case in detail: the actor responsible, a precond
 
 ### 8.3 <a id="uc-3"></a>UC-3: Manage table of contents
 
-**Actor:** Editor<br>
+**Actor:** User<br>
 **Precondition:** An issue contains at least one article.
 
 | Step | Successful flow |
 |---|---|
-| 1 | Editor opens the table of contents view. |
+| 1 | User opens the table of contents view. |
 | 2 | System lists every article's title together with its current page number ("-" for an article that is not placed yet). |
 | 3 | An article is added or removed ([UC-2](#uc-2)) or moved to another page ([UC-5](#uc-5)). |
 | 4 | System regenerates the table of contents automatically and the view shows the new titles and page numbers. |
@@ -371,10 +371,10 @@ This section describes each use case in detail: the actor responsible, a precond
 
 | Step | Unsuccessful flow |
 |---|---|
-| 1 | Editor opens the table of contents view. |
-| 2 | Editor attempts to type a page number for an entry directly. |
+| 1 | User opens the table of contents view. |
+| 2 | User attempts to type a page number for an entry directly. |
 | 3 | System rejects the manual edit, since page numbers are generated automatically. |
-| 4 | Editor is informed that page numbers cannot be edited directly. |
+| 4 | User is informed that page numbers cannot be edited directly. |
 
 **Postcondition:** The table of contents keeps its automatically generated values, unaffected by the attempted edit.
 
@@ -388,22 +388,22 @@ This section describes each use case in detail: the actor responsible, a precond
 
 ### 8.4 <a id="uc-4"></a>UC-4: Style article text
 
-**Actor:** Layout Designer<br>
+**Actor:** User<br>
 **Precondition:** An article exists in the issue and contains text.
 
 | Step | Successful flow |
 |---|---|
-| 1 | Layout Designer selects a block of article text. |
-| 2 | Layout Designer opens the text style panel. |
-| 3 | Layout Designer sets a font size and font weight for the selection. |
+| 1 | User selects a block of article text. |
+| 2 | User opens the text style panel. |
+| 3 | User sets a font size and font weight for the selection. |
 | 4 | System checks the font size, applies the style to the selected text and stores it in the article. |
 
 **Postcondition:** The selected text is displayed with the chosen font size and weight.
 
 | Step | Unsuccessful flow |
 |---|---|
-| 1 | Layout Designer selects a block of article text. |
-| 2 | Layout Designer enters a font size value outside the allowed range. |
+| 1 | User selects a block of article text. |
+| 2 | User enters a font size value outside the allowed range. |
 | 3 | System rejects the value and shows the allowed range. |
 
 **Postcondition:** The text keeps its previous style, no invalid value is applied.
@@ -418,17 +418,17 @@ This section describes each use case in detail: the actor responsible, a precond
 
 ### 8.5 <a id="uc-5"></a>UC-5: Manage page layout
 
-**Actor:** Layout Designer<br>
+**Actor:** User<br>
 **Precondition:** An issue contains at least one page.
 
 | Step | Successful flow |
 |---|---|
-| 1 | Layout Designer opens the page layout view for a page, optionally adding a new page first; the system then renumbers all pages and updates their headers/footers. |
-| 2 | Layout Designer sets the number of text columns and the page's margins. |
-| 3 | Layout Designer applies a saved page template, if one exists. |
-| 4 | Layout Designer places article blocks, advertisement blocks and standalone images on the page (see [UC-2](#uc-2), [UC-6](#uc-6)). |
+| 1 | User opens the page layout view for a page, optionally adding a new page first; the system then renumbers all pages and updates their headers/footers. |
+| 2 | User sets the number of text columns and the page's margins. |
+| 3 | User applies a saved page template, if one exists. |
+| 4 | User places article blocks, advertisement blocks and standalone images on the page (see [UC-2](#uc-2), [UC-6](#uc-6)). |
 | 5 | System checks that each block fits into the printable area, places it and regenerates the table of contents (see [UC-3](#uc-3)). |
-| 6 | Layout Designer optionally saves the page's layout as a reusable page template. |
+| 6 | User optionally saves the page's layout as a reusable page template. |
 
 **Postcondition:** The page shows the chosen columns, margins, placed elements and the correct page number; the table of contents shows the new page numbers.
 
@@ -436,8 +436,8 @@ This section describes each use case in detail: the actor responsible, a precond
 
 | Step | Unsuccessful flow |
 |---|---|
-| 1 | Layout Designer opens the page layout view for a page. |
-| 2 | Layout Designer tries to place a block outside the page's printable area. |
+| 1 | User opens the page layout view for a page. |
+| 2 | User tries to place a block outside the page's printable area. |
 | 3 | System blocks the placement and shows the page's usable boundaries. |
 
 **Postcondition:** The page layout remains unchanged, the block is not placed outside the boundaries.
@@ -452,22 +452,22 @@ This section describes each use case in detail: the actor responsible, a precond
 
 ### 8.6 <a id="uc-6"></a>UC-6: Manage advertisements
 
-**Actor:** Editor<br>
+**Actor:** User<br>
 **Precondition:** An issue contains at least one page.
 
 | Step | Successful flow |
 |---|---|
-| 1 | Editor opens the "New advertisement" window. |
-| 2 | Editor chooses a text field, an image, or both for the advertisement. |
-| 3 | Editor places the advertisement block on a page. |
+| 1 | User opens the "New advertisement" window. |
+| 2 | User chooses a text field, an image, or both for the advertisement. |
+| 3 | User places the advertisement block on a page. |
 | 4 | System checks that the block fits into the page's printable area (as in [UC-5](#uc-5)) and adds the advertisement to the issue. |
 
 **Postcondition:** The advertisement block appears on the chosen page.
 
 | Step | Unsuccessful flow |
 |---|---|
-| 1 | Editor opens the "New advertisement" window. |
-| 2 | Editor tries to save an advertisement with neither text nor an image set. |
+| 1 | User opens the "New advertisement" window. |
+| 2 | User tries to save an advertisement with neither text nor an image set. |
 | 3 | System detects the empty advertisement and shows an error message. |
 
 **Postcondition:** No empty advertisement block is added to the issue.
@@ -484,22 +484,22 @@ This section describes each use case in detail: the actor responsible, a precond
 
 ### 8.7 <a id="uc-7"></a>UC-7: Manage issue
 
-**Actor:** Editor<br>
+**Actor:** User<br>
 **Precondition:** The application is running.
 
 | Step | Successful flow |
 |---|---|
 | 1 | On launch, the system checks for a recovery file and, if one exists, offers to restore it. |
-| 2 | Editor restores the recovered issue, opens a saved issue file or creates a new issue and chooses its page format. |
+| 2 | User restores the recovered issue, opens a saved issue file or creates a new issue and chooses its page format. |
 | 3 | While the issue is open, the system autosaves it to the recovery file every 5 minutes. |
-| 4 | Editor saves the issue to a file. |
+| 4 | User saves the issue to a file. |
 
 **Postcondition:** The issue is open for editing and its current state is saved to the chosen file.
 
 | Step | Unsuccessful flow |
 |---|---|
-| 1 | Editor chooses to open a saved issue. |
-| 2 | Editor selects a file that is damaged or is not an issue file. |
+| 1 | User chooses to open a saved issue. |
+| 2 | User selects a file that is damaged or is not an issue file. |
 | 3 | System shows an error message and does not open the file. |
 
 **Postcondition:** The previously open issue (if any) stays open unchanged. If saving fails (for example, the disk is full), the system shows an error and the issue stays open with its edits.
@@ -514,12 +514,12 @@ This section describes each use case in detail: the actor responsible, a precond
 
 ### 8.8 <a id="uc-8"></a>UC-8: Export issue
 
-**Actor:** Editor<br>
+**Actor:** User<br>
 **Precondition:** An issue is open and contains at least one page.
 
 | Step | Successful flow |
 |---|---|
-| 1 | Editor chooses "Export to PDF" and selects a target file. |
+| 1 | User chooses "Export to PDF" and selects a target file. |
 | 2 | System renders the cover and every page with its placed elements, page numbers and headers/footers. |
 | 3 | System writes the PDF file and reports success. |
 
@@ -527,7 +527,7 @@ This section describes each use case in detail: the actor responsible, a precond
 
 | Step | Unsuccessful flow |
 |---|---|
-| 1 | Editor chooses "Export to PDF" and selects a target file. |
+| 1 | User chooses "Export to PDF" and selects a target file. |
 | 2 | The file cannot be written (no write permission or not enough disk space). |
 | 3 | System shows an error message. |
 
