@@ -71,24 +71,24 @@ The table below lists every functional requirement, the area of functionality it
 
 | ID | Type | Requirement | Use Case |
 |---|---|---|---|
-| FR-1 | Cover | The user can set up an issue's cover: title, issue number, issue date, and a cover image. | [UC-1](#uc-1) |
-| FR-2 | Articles | The user can create, edit and delete articles, each with a title, author, text and images. | [UC-2](#uc-2) |
+| FR-1 | Cover | The Editor can set up an issue's cover: title, issue number, issue date, and a cover image. | [UC-1](#uc-1) |
+| FR-2 | Articles | The Journalist can create, edit and delete articles, each with a title, author, text and images. | [UC-2](#uc-2) |
 | FR-3 | Table of contents | The system generates a table of contents from the issue's articles. | [UC-3](#uc-3) |
 | FR-4 | Table of contents | The table of contents updates automatically whenever articles are added, removed, edited or moved - no manual correction of page numbers. | [UC-3](#uc-3) |
-| FR-5 | Styling | The user can set text layout and styling for article text - font size and font weight. | [UC-4](#uc-4) |
-| FR-6 | Page layout | The user can save a page's layout as a page template and reuse it across pages. | [UC-5](#uc-5) |
-| FR-7 | Page layout | The user can lay out article text in columns on a page. | [UC-5](#uc-5) |
-| FR-8 | Page layout | The user can place article blocks, advertisement blocks and standalone images on a page. | [UC-5](#uc-5) |
+| FR-5 | Styling | The Layout Designer can set text layout and styling for article text - font size and font weight. | [UC-4](#uc-4) |
+| FR-6 | Page layout | The Layout Designer can save a page's layout as a page template and reuse it across pages. | [UC-5](#uc-5) |
+| FR-7 | Page layout | The Layout Designer can lay out article text in columns on a page. | [UC-5](#uc-5) |
+| FR-8 | Page layout | The Layout Designer can place article blocks, advertisement blocks and standalone images on a page. | [UC-5](#uc-5) |
 | FR-9 | Page layout | Page numbers are generated automatically. | [UC-5](#uc-5) |
 | FR-10 | Page layout | Each page shows a header/footer containing the issue number, publication date and similar auxiliary information. | [UC-5](#uc-5) |
-| FR-11 | Page layout | The user can configure a page's margins. | [UC-5](#uc-5) |
-| FR-12 | Advertisements | The user can add a text-field advertisement block to a page. | [UC-6](#uc-6) |
-| FR-13 | Advertisements | The user can add an image-based advertisement block to a page. | [UC-6](#uc-6) |
-| FR-14 | Advertisements | The user can edit and delete advertisements already added to the issue. | [UC-6](#uc-6) |
-| FR-15 | Page layout | The user can add and remove pages; page numbers and headers/footers of all pages are updated automatically. | [UC-5](#uc-5) |
+| FR-11 | Page layout | The Layout Designer can configure a page's margins. | [UC-5](#uc-5) |
+| FR-12 | Advertisements | The Editor can add a text-field advertisement block to a page. | [UC-6](#uc-6) |
+| FR-13 | Advertisements | The Editor can add an image-based advertisement block to a page. | [UC-6](#uc-6) |
+| FR-14 | Advertisements | The Editor can edit and delete advertisements already added to the issue. | [UC-6](#uc-6) |
+| FR-15 | Page layout | The Layout Designer can add and remove pages; page numbers and headers/footers of all pages are updated automatically. | [UC-5](#uc-5) |
 | FR-16 | Issue | The Editor can create a new issue on the server, open a saved issue file and save the issue to a file. The server stores the open issue automatically after every accepted change and restores it after a crash (see NFR-7). | [UC-7](#uc-7) |
-| FR-17 | Issue | The user can export the issue to a print-ready PDF file. | [UC-8](#uc-8) |
-| FR-18 | Issue | When creating an issue, the user chooses its page format (for example A4 or A3); every page of the issue has this size. | [UC-7](#uc-7) |
+| FR-17 | Issue | The Editor can export the issue to a print-ready PDF file. | [UC-8](#uc-8) |
+| FR-18 | Issue | When creating an issue, the Editor chooses its page format (for example A4 or A3); every page of the issue has this size. | [UC-7](#uc-7) |
 | FR-19 | Collaboration | When connecting to the server, the user chooses a role (Editor, Journalist or Layout Designer). The system accepts only the operations of that role and refuses all others. | [UC-9](#uc-9) |
 | FR-20 | Collaboration | Users in different roles work on the same issue at the same time from different computers; a change made by one user is shown to all other connected users without reloading. | [UC-9](#uc-9) |
 | FR-21 | Collaboration | While a user edits an article, the system reserves it (edit lock); other users see who is editing it and cannot change it until the lock is released. | [UC-9](#uc-9) |
@@ -135,7 +135,7 @@ The diagram below is a UML use case diagram built from the functional requiremen
 
 ## 7. System Design
 
-This section describes the structure of the system as a UML class diagram (7.1), the model in which an issue is stored on the server (7.2) and the client-server architecture with the rules of synchronization (7.3). The classes and their operations are derived from the use cases in Section 8: every step that a Journalist, Editor or Layout Designer performs in UC-1 to UC-8 is covered by a public operation of one of the classes below. At this stage only public operations are shown. Simple value types (`Date`, `File`, `Image`, `Position`, `Size`, `Margins`, `Rectangle`, `TextRange`, `FontWeight`, `PageFormat`, `Change`, `Session`) are treated as data types and are not drawn as separate classes. `Change` is one change sent by a client (its kind, the UUID and version of the object it changes and the new values); `Session` is what a client receives on connection (session id, snapshot of the issue and its revision).
+This section describes the structure of the system as a UML class diagram (7.1), the model in which an issue is stored on the server (7.2) and the client-server architecture with the rules of synchronization (7.3). The classes and their operations are derived from the use cases in Section 8: every step that a Journalist, Editor or Layout Designer performs in UC-1 to UC-9 is covered by a public operation of one of the classes below. At this stage only public operations are shown. Simple value types (`Date`, `File`, `Image`, `Position`, `Size`, `Margins`, `Rectangle`, `TextRange`, `FontWeight`, `PageFormat`, `Change`, `Session`) are treated as data types and are not drawn as separate classes. `Change` is one change sent by a client (its kind, the UUID and version of the object it changes and the new values); `Session` is what a client receives on connection (session id, snapshot of the issue and its revision).
 
 ### 7.1 <a id="7-1-class-diagram"></a>Class Diagram
 
