@@ -10,6 +10,8 @@ Curator: Ivan Mikhailovich Kuzin
 
 NSU FIT
 
+[VPP Files](https://github.com/pkrasnyanskii/newspaper/blob/f32a663167737f78133aee74b9185427879c21f1/Periodical_Publishing_Software.vpp)
+
 ---
 
 ## Contents
