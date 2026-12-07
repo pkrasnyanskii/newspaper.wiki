@@ -10,7 +10,7 @@ Curator: Ivan Mikhailovich Kuzin
 
 NSU FIT
 
-[VPP Files](https://github.com/pkrasnyanskii/newspaper/blob/f32a663167737f78133aee74b9185427879c21f1/Periodical_Publishing_Software.vpp)
+[Visual Paradigm model](https://github.com/pkrasnyanskii/newspaper/blob/f32a663167737f78133aee74b9185427879c21f1/Periodical_Publishing_Software.vpp). The UML diagrams are exports from this project.
 
 ---
 
@@ -112,6 +112,8 @@ The requirements below describe the platform, deployment and resource characteri
 | NFR-9 | Concurrency: the server supports at least three clients connected at the same time (one per role) without loss of changes. |
 | NFR-10 | Access: Stage 1 has no passwords or accounts; a user connects with the server address and a role, and the server checks every request against the permissions of that role (FR-19). The system is intended for a trusted local network. |
 
+**Verification scope.** The client can show updated contents and a loading indicator before it downloads uncached originals. The 3-second target has been observed for a small issue on a local connection. What counts as a visible change while a large attachment is loading still needs an acceptance decision. A 20 MiB original alone takes at least about 168 seconds to transfer at 1 Mbit/s.
+
 ## 5. Technology Stack
 
 Stage 1 is a desktop client and a lightweight server built by three developers, which keeps the stack intentionally small. One Gradle project with three modules (`shared`: domain model and message types, `server`, `client`) lets both sides use the same classes.
@@ -122,8 +124,8 @@ Stage 1 is a desktop client and a lightweight server built by three developers, 
 | User interface | JavaFX 21 | Cross-platform desktop UI toolkit for Java (NFR-1). |
 | Domain model | Plain Java classes from the class diagram (Section 7) | The domain logic does not depend on the UI, storage or PDF libraries and can be tested on its own. |
 | Architecture | Client-server: JavaFX clients and one Java server, JSON over HTTP (see [Section 7.3](#7-3-client-server-architecture)) | Lets three roles work in parallel on different computers (FR-20, NFR-9). |
-| Server | Javalin (embedded Jetty), started by the same application with a `--server` option | A lightweight HTTP server without an application container or database; one jar for client and server (NFR-2). |
-| Synchronization | Clients poll the server for changes every 2 seconds; WebSocket push may replace polling later | Simple and robust, meets the 3-second limit (NFR-8). |
+| Server | Javalin (embedded Jetty), started by the same application with a `--server` option | A lightweight HTTP server without an application container or database. One distribution includes both launch modes (NFR-2). |
+| Synchronization | Clients poll the server for changes every 2 seconds | The polling interval leaves time for ordinary metadata updates within the three-second target (NFR-8). |
 | Data storage | Issue file on the server: JSON (Jackson) and images packed into a ZIP archive (see [Section 7.2](#7-2-data-storage-model)) | No database server is needed (NFR-3); the same format is used for the recovery file (NFR-7). |
 | PDF export | Apache PDFBox 3 | Open-source library for generating print-ready PDF files (FR-17). |
 | Testing | JUnit 5 | Standard unit testing framework for Java. |
@@ -137,7 +139,7 @@ The diagram below is a UML use case diagram built from the functional requiremen
 
 ## 7. System Design
 
-This section describes the structure of the system as a UML class diagram (7.1), the model in which an issue is stored on the server (7.2) and the client-server architecture with the rules of synchronization (7.3). The classes and their operations are derived from the use cases in Section 8: every step that a Journalist, Editor or Layout Designer performs in UC-1 to UC-9 is covered by a public operation of one of the classes below. At this stage only public operations are shown. Simple value types (`Date`, `File`, `Image`, `Position`, `Size`, `Margins`, `Rectangle`, `TextRange`, `FontWeight`, `PageFormat`, `Change`, `Session`) are treated as data types and are not drawn as separate classes. `Change` is one change sent by a client (its kind, the UUID and version of the object it changes and the new values); `Session` is what a client receives on connection (session id, snapshot of the issue and its revision).
+This section describes the main classes, the issue archive and the client-server protocol. The diagrams show the classes and operations that explain the use cases. A `Change` carries a command kind, an object UUID, its expected version and the command payload. A `Session` gives the client a session ID and an issue snapshot.
 
 ### 7.1 <a id="7-1-class-diagram"></a>Class Diagram
 
@@ -147,18 +149,18 @@ The main classes of the diagram:
 
 | Class | Responsibility | Use Cases |
 |---|---|---|
-| Issue | The edition being prepared. Owns its cover, pages, articles, advertisements, page templates and table of contents. All placements go through `placeElement`, so the issue regenerates the table of contents itself; `addPage`/`removePage` renumber pages and update headers/footers automatically. Holds the page format of the issue and passes its size to every page (`setPageFormat`, `addPage`). | UC-1, UC-2, UC-3, UC-5, UC-6, UC-7, UC-8 |
-| Cover | Title and cover image of the issue; rejects files that are not a supported image format. | UC-1 |
+| Issue | Immutable edition with its cover, articles, advertisements, pages and templates. Changes go through the aggregate, which checks references and printable bounds. Page numbers follow page order, and all pages use the issue's page format. | UC-1, UC-2, UC-3, UC-5, UC-6, UC-7, UC-8 |
+| Cover, ImageAsset | The cover holds the title and optional image. `ImageAsset` validates PNG and JPEG data and supplies the hash used by storage and transport. | UC-1 |
 | Article | A page element with a title, author, text and images; validates that the title is not empty and applies text styles. | UC-2, UC-4 |
 | StyledRange | A range of article text together with the text style applied to it; this is how an applied style is stored in the article. | UC-4 |
 | TableOfContents, TocEntry | The list of article titles and page numbers, regenerated automatically; entries are read-only. | UC-3 |
 | TextStyle | A named combination of font size and font weight; checks the allowed font size range. | UC-4 |
-| Page | One page of the issue: page size, columns, margins, page number, header/footer and the elements placed on it; the printable area is the page size minus the margins, and placements outside it are refused. | UC-5, UC-6, UC-7, UC-8 |
+| Page | Holds columns, margins, optional template ID, header/footer text and placements. Its dimensions come from the issue format and its number from its position in the issue. The printable area subtracts margins from the page size. | UC-5, UC-6, UC-7, UC-8 |
 | PageTemplate | A reusable set of layout choices (columns, margins, header/footer) that can be applied to a page. | UC-5 |
-| PageElement | Abstract base class for everything that can be placed on a page (position, size). Its page number is derived from the page it is placed on. | UC-5 |
+| PageElement, Page.Placement | `PageElement` is a sealed interface implemented by Article, Advertisement and ImageElement. A placement pairs an element ID with a rectangle on one page. A standalone image is owned by its placement. | UC-5 |
 | Advertisement | A page element made of a text field, an image, or both; detects an empty advertisement. | UC-6 |
 | ImageElement | A standalone image block placed on a page. | UC-5 |
-| IssueStorage | Saves and opens issue files on the server, autosaves the open issue to a recovery file after accepted changes and restores it after a server crash. | UC-7 |
+| IssueStorage, IssueDocument | `IssueStorage` reads and writes the ZIP archive, including optional recovery metadata. `IssueDocument` maps `issue.json` and checks its schema and object references. | UC-7 |
 | IssueServer | Holds the open `Issue` and the connected sessions; checks every change against the role's permissions and the edit locks, applies it, increases the issue revision and hands it to `IssueStorage`. Operations: `connect`, `applyChange`, `getChanges`, `lock`, `unlock`. | UC-7, UC-9 |
 | IssueClient | The client side of the connection: sends the user's changes to `IssueServer`, polls for changes of other users and passes them to the UI. Operations: `connect`, `send`, `poll`. | UC-9 |
 | Role | Enumeration EDITOR, JOURNALIST, LAYOUT_DESIGNER; `canPerform(change)` tells whether a change belongs to the role. | UC-9 |
@@ -183,7 +185,7 @@ issue-42.issue              ZIP archive
 ├── images/
 │   ├── 3a7bd3e2….jpg        every image used in the issue,
 │   └── 9f86d081….png        named by the SHA-256 hash of its content
-└── recovery.json           only in the recovery file: path of the original issue file and autosave time
+└── recovery.json           only in the recovery file: issue name in issues/ and autosave time
 ```
 
 Each image is stored once, under the SHA-256 hash of its content: the same image used on the cover and in an article takes space only once, file names never collide, and an image that is no longer used is simply not written on the next save. Images are stored in the archive without compression, since JPEG and PNG files are already compressed.
@@ -296,14 +298,14 @@ Values that are derived from other data are not stored and are recomputed after 
 
 | Operation | Behaviour |
 |---|---|
-| `save(issue, file)` | Writes the document and the images to a temporary file next to the target (`issue-42.issue.tmp`) and then replaces the target with an atomic rename. If writing fails, for example because the disk is full, the previous version of the file stays intact and the operation returns `false` (UC-7). |
-| `open(file)` | Reads the archive and checks it: `issue.json` is present, `format` is `"periodical-issue"`, `formatVersion` is supported, every referenced id and image exists, every element is listed on at most one page, and the objects pass the same checks as user input (for example `Article.isValid()`). If any check fails, the operation returns `null` and the file is not opened (UC-7, unsuccessful flow). Otherwise page numbers and the table of contents are recomputed. |
-| `autosave(issue)` | Within 5 seconds after every accepted change, if the issue has unsaved changes, the server writes it in the same format and in the same atomic way to the recovery file in the server's data folder: `%LOCALAPPDATA%\PeriodicalPublishing\recovery.issue` on Windows, `~/.local/share/periodical-publishing/recovery.issue` on Linux. The recovery file also contains an entry `recovery.json` with the path of the issue file it belongs to (if the issue has been saved before) and the autosave time. |
-| `hasRecoveryFile()`, `restore()` | On start, the server checks whether the recovery file exists; `restore()` reads it in the same way as `open()`. The recovery file is deleted after a successful save and when the server is stopped normally. |
+| `save(issue, file)` | Writes the document and images to a temporary file next to the target, then replaces it atomically. A write failure raises an `IOException` and preserves the previous file. |
+| `open(file)` | Requires a valid archive, supported version, existing references, unique placements, and valid domain values. A failed check raises an `IOException` and the server keeps the open issue. Page numbers and contents are derived after opening. |
+| `saveRecovery(issue, file, currentFile)` | The server checks for unsaved changes every second. It writes the latest issue to `recovery.issue` using the same atomic save, targeting at most five seconds after acceptance. In `recovery.json`, `currentFile` names the corresponding file in the server's `issues/` directory, if any, and `savedAt` records the autosave time. |
+| `openRecovery(file)` | Reads the issue and validates the optional metadata using the same open archive. At startup the Editor can restore or discard the draft. Saving successfully or stopping the server normally clears recovery for the open issue. An unresolved startup draft is preserved on shutdown. |
 
-**Format versions.** `formatVersion` is increased whenever the structure of `issue.json` changes. `IssueStorage` can read every earlier version by converting it step by step to the current one (version 1 to 2, 2 to 3 and so on) before mapping it to domain objects; a file with a newer version than the application supports is rejected with a message to update the application.
+**Format versions.** The server writes version 2 and opens the version 1 prototype archives through the same validated mapping. A newer version is rejected with a message to update the application.
 
-**Mapping to the domain model.** `IssueStorage` maps the domain objects to a set of plain document records (Java records) that mirror `issue.json` one to one - the `IssueDocument` and `...Record` classes on the diagram above - and reads and writes these records with Jackson. The domain classes therefore carry no storage annotations, the class diagram in Section 7.1 does not change, and the mapping can be tested on its own: an issue that is saved and opened again must be equal to the original.
+**Mapping to the domain model.** `IssueDocument` maps a Jackson tree to the domain records, checks field types and resolves image references through a reader supplied by `IssueStorage`. The domain records carry no storage annotations. Archive round-trip tests check that opening a saved issue produces an equal domain value.
 
 **Multi-user operation.** The model was designed for sharing: every object has a stable UUID, so a change always names the object it applies to; images are addressed by their content hash, so a client only has to upload images the server does not have yet. The server keeps a revision counter and per-object versions in memory only (they are not written to the file and restart from zero with the server); the rules are described in [Section 7.3](#7-3-client-server-architecture).
 
@@ -311,9 +313,11 @@ Values that are derived from other data are not stored and are recomputed after 
 
 The application is one program that can run in two modes: as a **client** (JavaFX user interface plus `IssueClient`) and as a **server** (`IssueServer`, the domain model from Section 7.1 and `IssueStorage`). A typical deployment is three computers, one per role; the server runs on any of them or on a separate machine. Clients talk only to the server, never to each other. `PdfExporter` runs on the client that requests the export, from a snapshot of the issue received from the server, so the PDF is written to the Editor's own disk (UC-8).
 
-The UML deployment diagram below shows this deployment: three client computers, one per role, and one server machine that runs the same `newspaper.jar` with the `--server` option and keeps the issue file and the recovery file on its disk.
+The deployment uses a single application distribution with a bundled runtime. The server launcher supplies `--server`. Each client runs the desktop launcher.
 
 <img alt="Deployment diagram" src="diagrams/deployment_diagram.png" width="100%" />
+
+The root Gradle application starts either mode and runs the integration tests. Both `client` and `server` depend on `shared` and exchange HTTP messages at runtime. The client uses PDFBox. The server uses Javalin and handles archive storage.
 
 **Protocol.** JSON over HTTP; every request carries the session id received on connection.
 
@@ -321,10 +325,13 @@ The UML deployment diagram below shows this deployment: three client computers, 
 |---|---|---|
 | `POST /sessions` (role) | Connect: returns the session id, the current snapshot of the issue and its revision. | - |
 | `GET /issue` | Full snapshot, for reconnecting and for PDF export. | - |
-| `PUT /images/{sha256}`, `GET /images/{sha256}` | Upload or download an image by its content hash. | 422 unsupported or too large image |
+| `HEAD /images/{sha256}`, `PUT /images/{sha256}`, `GET /images/{sha256}` | Check, upload or download an image by its content hash. | 422 unsupported or too large image |
 | `POST /changes` | Send one change (for example *add article*, *update article content*, *style text range*, *place element*), naming the object by its UUID and the object version the client saw. | 403 not allowed for the role; 409 locked by another session or object changed meanwhile; 422 validation failed (for example empty article title) |
 | `GET /changes?since=<revision>` | Polling every 2 seconds: all accepted changes after the given revision. | - |
 | `POST /locks/{articleId}`, `DELETE /locks/{articleId}` | Take and release the edit lock of an article. | 409 already locked |
+| `DELETE /sessions/current` | End the session and release its locks. | - |
+| `GET /files`, `POST /files/open`, `POST /files/save` | List, open and save server-side issues as Editor. | 403 wrong role; 409 changed revision or existing file; 422 invalid file |
+| `POST /recovery` | Restore or discard a startup recovery file as Editor. | 403 wrong role; 409 outdated choice; 422 corrupt recovery |
 
 Clients send individual changes to single objects, never the whole issue; otherwise the last save would overwrite what other roles have done in the meantime.
 
@@ -342,7 +349,7 @@ Clients send individual changes to single objects, never the whole issue; otherw
 2. The only shared object is an article: the Journalist changes its text and the Layout Designer styles it. One edit lock per article covers both, so they never edit it at the same time; when the text changes, the server trims styled ranges that no longer fit it.
 3. Page numbers and the table of contents are derived data, recomputed by the server after every change and sent to the clients as part of the changes.
 
-**Connection loss.** A client that loses the connection becomes read-only and tries to reconnect; on success it fetches the changes since its last revision (or a full snapshot). Edit locks of a session that is silent for 2 minutes are released.
+**Connection loss.** A client keeps its last complete issue read-only while reconnecting. Poll responses carry a bounded change summary and a current snapshot when the revision changes. When the snapshot references missing images, the client can show its updated contents and a download indicator first. Editing resumes when the complete snapshot has been checked and loaded. An edit lock expires after two minutes without activity from its session.
 
 ## 8. Use Cases
 
@@ -593,7 +600,7 @@ This section describes each use case in detail: the actor responsible, a precond
 | 2 | The file cannot be written (no write permission or not enough disk space). |
 | 3 | System shows an error message. |
 
-**Postcondition:** No PDF file is created; the issue is unchanged.
+**Postcondition:** The issue and any previous PDF at the target path stay unchanged.
 
 **Sequence diagram - UC-8: Export issue**
 
@@ -613,7 +620,7 @@ This section describes each use case in detail: the actor responsible, a precond
 | 1 | User enters the server address and chooses a role. |
 | 2 | System connects the client, loads the current state of the issue and shows the views and actions available for the role. |
 | 3 | User works in their role (UC-1 to UC-8); each change is sent to the server. |
-| 4 | System checks, applies and saves the change and shows it to all other connected users within 3 seconds. |
+| 4 | System checks and applies the change, schedules recovery saving and shows it to the other connected users within the NFR-8 target. |
 | 5 | When User opens an article for editing, the system reserves it (edit lock) and shows other users that the article is being edited; the lock is released when User saves, cancels or disconnects. |
 
 **Postcondition:** All connected users see the same current state of the issue.
