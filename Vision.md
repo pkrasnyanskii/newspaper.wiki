@@ -10,7 +10,7 @@ Curator: Ivan Mikhailovich Kuzin
 
 NSU FIT
 
-[Visual Paradigm model](https://github.com/pkrasnyanskii/newspaper/blob/f32a663167737f78133aee74b9185427879c21f1/Periodical_Publishing_Software.vpp). The UML diagrams are exports from this project.
+[Visual Paradigm model](https://github.com/pkrasnyanskii/newspaper/blob/cb2f4430743683673a86ebe4ff707ff212372d0b/Periodical_Publishing_Software.vpp). The UML diagrams are exports from this project.
 
 ---
 
@@ -58,7 +58,7 @@ Section 6 shows this functionality as a use case diagram, grouped by role: Edito
 - **Page element** - anything that can be placed on a page: an article, an advertisement or a standalone image block.
 - **Image block** - a standalone image placed on a page, not part of an article or an advertisement.
 - **Page template** - a saved set of layout choices (columns, margins, header/footer content) that can be reused on other pages.
-- **Text style** - a named combination of font size and font weight applied to a block of article text.
+- **Text style** - a font size from 6 to 96 pt and a normal or bold weight applied to a selected range of article text.
 - **Table of contents** - a list of article titles and their page numbers, generated from the current layout of the issue.
 - **Issue file** - an `.issue` file that stores one issue: a ZIP archive with the issue's JSON document and all images it uses (see [Section 7.2](#7-2-data-storage-model)).
 - **Recovery file** - a copy of the open issue that the server writes automatically after accepted changes, used to restore the issue after a server crash.
@@ -73,7 +73,7 @@ The table below lists every functional requirement, the area of functionality it
 
 | ID | Type | Requirement | Use Case |
 |---|---|---|---|
-| FR-1 | Cover | The Editor can set up an issue's cover: title, issue number, issue date, and a cover image. | [UC-1](#uc-1) |
+| FR-1 | Cover | The Editor can set up an issue's cover: title, issue number, issue date, and an optional cover image. | [UC-1](#uc-1) |
 | FR-2 | Articles | The Journalist can create, edit and delete articles, each with a title, author, text and images. | [UC-2](#uc-2) |
 | FR-3 | Table of contents | The system generates a table of contents from the issue's articles. | [UC-3](#uc-3) |
 | FR-4 | Table of contents | The table of contents updates automatically whenever articles are added, removed, edited or moved - no manual correction of page numbers. | [UC-3](#uc-3) |
@@ -82,7 +82,7 @@ The table below lists every functional requirement, the area of functionality it
 | FR-7 | Page layout | The Layout Designer can lay out article text in columns on a page. | [UC-5](#uc-5) |
 | FR-8 | Page layout | The Layout Designer can place article blocks, advertisement blocks and standalone images on a page. | [UC-5](#uc-5) |
 | FR-9 | Page layout | Page numbers are generated automatically. | [UC-5](#uc-5) |
-| FR-10 | Page layout | Each page shows a header/footer containing the issue number, publication date and similar auxiliary information. | [UC-5](#uc-5) |
+| FR-10 | Page layout | Preview and export show the issue number and date in each content page's header, with optional custom text. The footer shows the page number. | [UC-5](#uc-5) |
 | FR-11 | Page layout | The Layout Designer can configure a page's margins. | [UC-5](#uc-5) |
 | FR-12 | Advertisements | The Editor can add a text-field advertisement block to a page. | [UC-6](#uc-6) |
 | FR-13 | Advertisements | The Editor can add an image-based advertisement block to a page. | [UC-6](#uc-6) |
@@ -91,7 +91,7 @@ The table below lists every functional requirement, the area of functionality it
 | FR-16 | Issue | The Editor can create a new issue on the server, open a saved issue file and save the issue to a file. The server stores the open issue automatically after every accepted change and restores it after a crash (see NFR-7). | [UC-7](#uc-7) |
 | FR-17 | Issue | The Editor can export the issue to a print-ready PDF file. | [UC-8](#uc-8) |
 | FR-18 | Issue | When creating an issue, the Editor chooses its page format (for example A4 or A3); every page of the issue has this size. | [UC-7](#uc-7) |
-| FR-19 | Collaboration | When connecting to the server, the user chooses a role (Editor, Journalist or Layout Designer). The system accepts only the operations of that role and refuses all others. | [UC-9](#uc-9) |
+| FR-19 | Collaboration | When connecting to the server, the user chooses a role (Editor, Journalist or Layout Designer). The server enforces role permissions for edits, article locks, issue files and recovery. Each role can read the current issue. | [UC-9](#uc-9) |
 | FR-20 | Collaboration | Users in different roles work on the same issue at the same time from different computers; a change made by one user is shown to all other connected users without reloading. | [UC-9](#uc-9) |
 | FR-21 | Collaboration | While a user edits an article, the system reserves it (edit lock); other users see who is editing it and cannot change it until the lock is released. | [UC-9](#uc-9) |
 
@@ -108,11 +108,11 @@ The requirements below describe the platform, deployment and resource characteri
 | NFR-5 | Network: clients and server communicate over TCP/IP (HTTP) in a local network or over the internet; a connection of at least 1 Mbit/s per client is sufficient. Without a connection a client shows the last known state read-only and a connection indicator; editing resumes after reconnecting. |
 | NFR-6 | Performance: recalculating the table of contents after an edit must complete on the server within 1 second, so the users' editing flow is not interrupted. |
 | NFR-7 | Data safety: the server writes the open issue to its recovery file within 5 seconds after every accepted change and restores it on the next start. After a server crash no more than 5 seconds of accepted changes may be lost; a client crash loses only the edit window that was open in that client. |
-| NFR-8 | Synchronization: a change accepted by the server is shown on all other connected clients within 3 seconds. |
+| NFR-8 | Synchronization: connected clients should show the metadata of an accepted change within 3 seconds. Uncached images load independently. |
 | NFR-9 | Concurrency: the server supports at least three clients connected at the same time (one per role) without loss of changes. |
 | NFR-10 | Access: Stage 1 has no passwords or accounts; a user connects with the server address and a role, and the server checks every request against the permissions of that role (FR-19). The system is intended for a trusted local network. |
 
-**Verification scope.** The client can show updated contents and a loading indicator before it downloads uncached originals. The 3-second target has been observed for a small issue on a local connection. What counts as a visible change while a large attachment is loading still needs an acceptance decision. A 20 MiB original alone takes at least about 168 seconds to transfer at 1 Mbit/s.
+**Verification scope.** The three-second synchronization target covers an accepted change's metadata. A client can show updated contents and a download indicator before it has cached the original images. The editor stays read-only while it loads and verifies those images. A 20 MiB original alone takes about 168 seconds to transfer at 1 Mbit/s. HTTP integration tests exercise three roles, early contents updates, archive round trips and recovery after a restart. The Windows application bundle builds successfully. The Ubuntu and Debian builds, the minimum-memory setup and timing under sustained load are acceptance checks.
 
 ## 5. Technology Stack
 
@@ -145,7 +145,7 @@ This section describes the main classes, the issue archive and the client-server
 
 <img alt="Class diagram" src="diagrams/class_diagram.png" width="100%" />
 
-The main classes of the diagram:
+The diagram shows selected types and operations. A filled diamond indicates composition. An issue owns its cover, pages, articles, advertisements and templates. A page owns placements, and a placement owns its optional standalone image block. With shared aggregation, a placement refers to an issue-owned article or advertisement by ID and a page refers to a reusable template by ID. Removing the page removes its placements and standalone images. The issue keeps its articles, advertisements and templates.
 
 | Class | Responsibility | Use Cases |
 |---|---|---|
@@ -153,18 +153,20 @@ The main classes of the diagram:
 | Cover, ImageAsset | The cover holds the title and optional image. `ImageAsset` validates PNG and JPEG data and supplies the hash used by storage and transport. | UC-1 |
 | Article | A page element with a title, author, text and images; validates that the title is not empty and applies text styles. | UC-2, UC-4 |
 | StyledRange | A range of article text together with the text style applied to it; this is how an applied style is stored in the article. | UC-4 |
-| TableOfContents, TocEntry | The list of article titles and page numbers, regenerated automatically; entries are read-only. | UC-3 |
-| TextStyle | A named combination of font size and font weight; checks the allowed font size range. | UC-4 |
+| TableOfContents, TocEntry | The server's issue snapshot carries a derived list of article titles and page numbers. The client presents those entries in article order and uses a dash for an unplaced article. | UC-3 |
+| TextStyle | A value containing font size (6–96 pt) and normal or bold weight. Construction validates both values. | UC-4 |
 | Page | Holds columns, margins, optional template ID, header/footer text and placements. Its dimensions come from the issue format and its number from its position in the issue. The printable area subtracts margins from the page size. | UC-5, UC-6, UC-7, UC-8 |
 | PageTemplate | A reusable set of layout choices (columns, margins, header/footer) that can be applied to a page. | UC-5 |
 | PageElement, Page.Placement | `PageElement` is a sealed interface implemented by Article, Advertisement and ImageElement. A placement pairs an element ID with a rectangle on one page. A standalone image is owned by its placement. | UC-5 |
 | Advertisement | A page element made of a text field, an image, or both; detects an empty advertisement. | UC-6 |
 | ImageElement | A standalone image block placed on a page. | UC-5 |
+| ImageSource | Shared interface for traversing image assets. Issues, pages, placements, covers and page elements expose images through this interface. | UC-1, UC-2, UC-5, UC-6, UC-7 |
 | IssueStorage, IssueDocument | `IssueStorage` reads and writes the ZIP archive, including optional recovery metadata. `IssueDocument` maps `issue.json` and checks its schema and object references. | UC-7 |
 | IssueServer | Holds the open `Issue` and the connected sessions; checks every change against the role's permissions and the edit locks, applies it, increases the issue revision and hands it to `IssueStorage`. Operations: `connect`, `applyChange`, `getChanges`, `lock`, `unlock`. | UC-7, UC-9 |
-| IssueClient | The client side of the connection: sends the user's changes to `IssueServer`, polls for changes of other users and passes them to the UI. Operations: `connect`, `send`, `poll`. | UC-9 |
-| Role | Enumeration EDITOR, JOURNALIST, LAYOUT_DESIGNER; `canPerform(change)` tells whether a change belongs to the role. | UC-9 |
-| EditLock | The reservation of one article by one session; expires after 2 minutes without activity. | UC-2, UC-4, UC-9 |
+| IssueClient | Sends commands through the Javalin adapter over HTTP, polls for snapshots and passes them to the UI. Operations: `connect`, `send`, `poll`. | UC-9 |
+| HttpIssueServer, MainApp | Javalin HTTP adapter and JavaFX workspace. The adapter delegates to the server. The workspace uses the transport and runs PDF export locally. | UC-1–UC-9 |
+| Role | Enumeration EDITOR, JOURNALIST, LAYOUT_DESIGNER; `canPerform(kind)` tells whether a change belongs to the role. | UC-9 |
+| EditLock | The reservation of one article by one session, represented by the nested record `Protocol.EditLock`. Polling keeps a session's locks alive. A lock expires after two minutes without session activity. | UC-2, UC-4, UC-9 |
 | PdfExporter | Renders the cover and all pages of the issue into a print-ready PDF file. | UC-8 |
 
 ### 7.2 <a id="7-2-data-storage-model"></a>Data Storage Model
@@ -220,19 +222,19 @@ Ids (`UUID` on the diagram) are stored as strings in the standard UUID form, and
 
 Values that are derived from other data are not stored and are recomputed after the issue is opened, so a file can never contain values that contradict each other:
 
-- the page number of a page is its position in `pages[]` plus one (`renumberPages`);
-- the size of every page (`Page.pageSize`) is taken from the issue's `pageFormat`;
+- the page number of a page is its position in `pages[]` plus one;
+- the size of every page is taken from the issue's `pageFormat`;
 - the page number of a page element is taken from the page whose `elements[]` lists it; an article or advertisement that no page lists is not placed;
 - the table of contents (`TableOfContents`, `TocEntry`) is regenerated from the articles and pages (FR-3, FR-4).
 
-`Rectangle` values (`getBounds`, `getPrintableArea`) are computed and `File` values are only passed to operations, so neither is stored.
+The printable rectangle is derived from the page format and its margins. Article and advertisement rectangles are stored in the corresponding records, and standalone image rectangles are stored in the page's `imageElements[]`.
 
 **Example** (ids and hashes are shortened):
 
 ```json
 {
   "format": "periodical-issue",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "id": "0b9f6c1e…",
   "issueNumber": 42,
   "publicationDate": "2026-11-01",
@@ -319,7 +321,7 @@ The deployment uses a single application distribution with a bundled runtime. Th
 
 The root Gradle application starts either mode and runs the integration tests. Both `client` and `server` depend on `shared` and exchange HTTP messages at runtime. The client uses PDFBox. The server uses Javalin and handles archive storage.
 
-**Protocol.** JSON over HTTP; every request carries the session id received on connection.
+**Protocol.** Command, snapshot and error bodies use JSON over HTTP. Image bodies carry the original bytes. After connecting the client supplies the session ID in `X-Newspaper-Session`.
 
 | Request | Purpose | Possible refusals |
 |---|---|---|
@@ -327,7 +329,7 @@ The root Gradle application starts either mode and runs the integration tests. B
 | `GET /issue` | Full snapshot, for reconnecting and for PDF export. | - |
 | `HEAD /images/{sha256}`, `PUT /images/{sha256}`, `GET /images/{sha256}` | Check, upload or download an image by its content hash. | 422 unsupported or too large image |
 | `POST /changes` | Send one change (for example *add article*, *update article content*, *style text range*, *place element*), naming the object by its UUID and the object version the client saw. | 403 not allowed for the role; 409 locked by another session or object changed meanwhile; 422 validation failed (for example empty article title) |
-| `GET /changes?since=<revision>` | Polling every 2 seconds: all accepted changes after the given revision. | - |
+| `GET /changes?since=<revision>&epoch=<epoch>` | Poll about every two seconds for recent accepted-change summaries, current locks and a fresh snapshot when the revision or epoch differs. | - |
 | `POST /locks/{articleId}`, `DELETE /locks/{articleId}` | Take and release the edit lock of an article. | 409 already locked |
 | `DELETE /sessions/current` | End the session and release its locks. | - |
 | `GET /files`, `POST /files/open`, `POST /files/save` | List, open and save server-side issues as Editor. | 403 wrong role; 409 changed revision or existing file; 422 invalid file |
@@ -346,14 +348,14 @@ Clients send individual changes to single objects, never the whole issue; otherw
 **Conflicts.** The data of the roles hardly overlap, so no merge algorithm is needed: the server is the single source of truth and processes changes one at a time. Three rules cover the rest:
 
 1. A change that names an object version older than the server's is refused with 409 and the client reloads the object.
-2. The only shared object is an article: the Journalist changes its text and the Layout Designer styles it. One edit lock per article covers both, so they never edit it at the same time; when the text changes, the server trims styled ranges that no longer fit it.
-3. Page numbers and the table of contents are derived data, recomputed by the server after every change and sent to the clients as part of the changes.
+2. Journalists edit article content and Layout Designers style it. Both roles also see its placement. The server checks article content and placement versions separately. One edit lock per article covers both, so they never edit it at the same time; when the text changes, the server trims styled ranges that no longer fit it.
+3. The server builds the contents from the current articles and page order once per changed issue state when it builds the snapshot. Clients derive page numbers and printed headers and footers from that same issue state.
 
 **Connection loss.** A client keeps its last complete issue read-only while reconnecting. Poll responses carry a bounded change summary and a current snapshot when the revision changes. When the snapshot references missing images, the client can show its updated contents and a download indicator first. Editing resumes when the complete snapshot has been checked and loaded. An edit lock expires after two minutes without activity from its session.
 
 ## 8. Use Cases
 
-This section describes each use case in detail: the actor responsible, a precondition, a postcondition, and both a successful and an unsuccessful flow. Each use case covers one or more functional requirements from Section 3. Each use case is followed by a UML sequence diagram that shows how the objects of the classes from Section 7 interact to carry out the use case. The messages are the public operations from the class diagram; `alt` fragments show the unsuccessful flow, `opt` fragments optional steps and `loop` fragments repeated steps. Below the sequence diagram, a user interface sketch shows the windows the user works with in the successful and unsuccessful flows; the numbered black circles refer to the step numbers in the flow tables.
+This section describes each use case in detail: the actor responsible, a precondition, a postcondition, and both a successful and an unsuccessful flow. Each use case covers one or more functional requirements from Section 3. Each use case is followed by a UML sequence diagram that shows how the objects of the classes from Section 7 interact to carry out the use case. The messages show the user actions, HTTP requests and class operations relevant to the flow; `alt` fragments show the unsuccessful flow, `opt` fragments optional steps and `loop` fragments repeated steps. The UI sketches are design references. The implemented JavaFX workspace uses Issue details, Articles, Pages and Contents tabs with role-specific actions. The text flows and sequence diagrams describe the application.
 
 ### 8.1 <a id="uc-1"></a>UC-1: Set up cover
 
@@ -364,10 +366,10 @@ This section describes each use case in detail: the actor responsible, a precond
 |---|---|
 | 1 | Editor opens the cover editing window. |
 | 2 | Editor enters the issue title, issue number and issue date. |
-| 3 | Editor selects an image file for the cover. |
+| 3 | Editor can select a PNG or JPEG for the cover, then applies the details. |
 | 4 | System saves the cover with the entered data and image. |
 
-**Postcondition:** The issue's cover shows the entered title, number, date and image.
+**Postcondition:** The issue's cover shows the entered title, number, date and optional image.
 
 | Step | Unsuccessful flow |
 |---|---|
@@ -410,7 +412,7 @@ This section describes each use case in detail: the actor responsible, a precond
 
 **Postcondition:** No incomplete article is added to the issue.
 
-*Editing an existing article follows the same steps (the same setters are called on the existing article), with the window pre-filled with the article's current data. Deleting an article removes it from the issue and from its page. Both actions also regenerate the table of contents (see [UC-3](#uc-3)); the sequence diagram shows creating and deleting.*
+*Editing an existing article follows the same steps (the same setters are called on the existing article), with the window pre-filled with the article's current data. Deleting an article removes it from the issue and from its page. Both actions also regenerate the table of contents (see [UC-3](#uc-3)); the sequence diagram shows the creation flow and the lock used for edits and deletion.*
 
 *If another user holds the edit lock of the article (see [UC-9](#uc-9)), the system does not open it for editing and shows who is editing it.*
 
@@ -439,9 +441,8 @@ This section describes each use case in detail: the actor responsible, a precond
 | Step | Unsuccessful flow |
 |---|---|
 | 1 | Editor opens the table of contents view. |
-| 2 | Editor attempts to type a page number for an entry directly. |
-| 3 | System rejects the manual edit, since page numbers are generated automatically. |
-| 4 | Editor is informed that page numbers cannot be edited directly. |
+| 2 | Editor selects an entry to try to change its page number. |
+| 3 | The read-only view explains that page numbers come from layout. |
 
 **Postcondition:** The table of contents keeps its automatically generated values, unaffected by the attempted edit.
 
@@ -488,7 +489,7 @@ This section describes each use case in detail: the actor responsible, a precond
 ### 8.5 <a id="uc-5"></a>UC-5: Manage page layout
 
 **Actor:** Layout Designer<br>
-**Precondition:** An issue contains at least one page.
+**Precondition:** An issue is open. The Layout Designer can add its first page.
 
 | Step | Successful flow |
 |---|---|
@@ -558,8 +559,8 @@ This section describes each use case in detail: the actor responsible, a precond
 
 | Step | Successful flow |
 |---|---|
-| 1 | The Editor starts the application in server mode or connects to a running server; if the server has a recovery file, the system offers to restore it. |
-| 2 | Editor restores the recovered issue, opens a saved issue file or creates a new issue and chooses its page format. |
+| 1 | The Editor connects the desktop client to the running server. If the server has a recovery file, the Editor can choose to restore or discard it. |
+| 2 | After resolving any recovery offer, the Editor can continue with the recovered issue, open a saved issue, or create a new issue and choose its page format. |
 | 3 | While the issue is open, the server saves it to the recovery file within 5 seconds after every accepted change. |
 | 4 | Editor saves the issue to a file on the server. |
 
@@ -584,7 +585,7 @@ This section describes each use case in detail: the actor responsible, a precond
 ### 8.8 <a id="uc-8"></a>UC-8: Export issue
 
 **Actor:** Editor<br>
-**Precondition:** An issue is open and contains at least one page.
+**Precondition:** An issue is open and contains at least one content page.
 
 | Step | Successful flow |
 |---|---|
@@ -597,7 +598,7 @@ This section describes each use case in detail: the actor responsible, a precond
 | Step | Unsuccessful flow |
 |---|---|
 | 1 | Editor chooses "Export to PDF" and selects a target file. |
-| 2 | The file cannot be written (no write permission or not enough disk space). |
+| 2 | Rendering reports an overflow or unsupported character, or the destination file cannot be written. |
 | 3 | System shows an error message. |
 
 **Postcondition:** The issue and any previous PDF at the target path stay unchanged.
@@ -629,7 +630,7 @@ This section describes each use case in detail: the actor responsible, a precond
 |---|---|
 | 1 | Journalist is editing an article. |
 | 2 | Layout Designer tries to open or style the same article. |
-| 3 | System refuses, because the article is locked, and shows who is editing it. |
+| 3 | The workspace shows the role that holds the lock. A stale client that tries to acquire it receives HTTP 409 with the same role. |
 
 **Postcondition:** The article is not changed by the second user, who can still view it and work with other elements.
 
