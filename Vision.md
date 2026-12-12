@@ -118,10 +118,10 @@ The Linux check built the application image and `.deb` on Ubuntu 24.04 and Debia
 
 | System | Poll visibility (p95 / max) | Longest edit response | Final state observed in recovery archive |
 |---|---:|---:|---:|
-| Ubuntu 24.04 | 1,821 / 2,006 ms | 24 ms | 1,201 ms |
-| Debian 12 | 1,817 / 2,008 ms | 26 ms | 1,196 ms |
+| Ubuntu 24.04 | 1,822 / 2,003 ms | 22 ms | 1,147 ms |
+| Debian 12 | 1,821 / 1,997 ms | 22 ms | 1,229 ms |
 
-Timing is measured for this workload on loopback. A throttled 1 Mbit/s connection still needs a separate test. [Linux validation logs](https://github.com/pkrasnyanskii/newspaper/actions/runs/49290635054).
+Timing is measured for this workload on loopback. A throttled 1 Mbit/s connection still needs a separate test. [Linux validation logs](https://github.com/pkrasnyanskii/newspaper/actions/runs/49292402605).
 
 ## 5. Technology Stack
 
