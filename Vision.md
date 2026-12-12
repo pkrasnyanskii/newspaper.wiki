@@ -10,7 +10,7 @@ Curator: Ivan Mikhailovich Kuzin
 
 NSU FIT
 
-[Visual Paradigm model](https://github.com/pkrasnyanskii/newspaper/blob/cb2f4430743683673a86ebe4ff707ff212372d0b/Periodical_Publishing_Software.vpp). The UML diagrams are exports from this project.
+[Visual Paradigm model](https://github.com/pkrasnyanskii/newspaper/blob/e4c34b99ca0868ad62c5811e002df75ad2057718/Periodical_Publishing_Software.vpp). The UML diagrams are exports from this project.
 
 ---
 
@@ -112,7 +112,16 @@ The requirements below describe the platform, deployment and resource characteri
 | NFR-9 | Concurrency: the server supports at least three clients connected at the same time (one per role) without loss of changes. |
 | NFR-10 | Access: Stage 1 has no passwords or accounts; a user connects with the server address and a role, and the server checks every request against the permissions of that role (FR-19). The system is intended for a trusted local network. |
 
-**Verification scope.** The three-second synchronization target covers an accepted change's metadata. A client can show updated contents and a download indicator before it has cached the original images. The editor stays read-only while it loads and verifies those images. A 20 MiB original alone takes about 168 seconds to transfer at 1 Mbit/s. HTTP integration tests exercise three roles, early contents updates, archive round trips and recovery after a restart. The Windows application bundle builds successfully. The Ubuntu and Debian builds, the minimum-memory setup and timing under sustained load are acceptance checks.
+**Verification scope.** The three-second synchronization target covers an accepted change's metadata. A client can show updated contents and a download indicator before it has cached the original images. The editor stays read-only while it loads and verifies those images. A 20 MiB original alone takes about 168 seconds to transfer at 1 Mbit/s. HTTP integration tests exercise three roles, early contents updates, archive round trips and recovery after a restart. The packaged Windows server also starts with a custom port and data directory.
+
+The Linux check built the application image and `.deb` on Ubuntu 24.04 and Debian 12 (x86-64, 2 CPU cores and 4 GiB of RAM per container). On each system, the installed server accepted connections from three desktop windows under Xvfb. A separate load test used one `IssueClient` per role over loopback. Each role submitted 60 changes over 30 seconds. All 180 changes were present in the final issue, which had 36 pages, 132 articles and 13.5 MiB of images. The clients and saved archive agreed on the final state.
+
+| System | Poll visibility (p95 / max) | Longest edit response | Final state observed in recovery archive |
+|---|---:|---:|---:|
+| Ubuntu 24.04 | 1,821 / 2,006 ms | 24 ms | 1,201 ms |
+| Debian 12 | 1,817 / 2,008 ms | 26 ms | 1,196 ms |
+
+Timing is measured for this workload on loopback. A throttled 1 Mbit/s connection still needs a separate test. [Linux validation logs](https://github.com/pkrasnyanskii/newspaper/actions/runs/49290635054).
 
 ## 5. Technology Stack
 
@@ -315,7 +324,7 @@ The printable rectangle is derived from the page format and its margins. Article
 
 The application is one program that can run in two modes: as a **client** (JavaFX user interface plus `IssueClient`) and as a **server** (`IssueServer`, the domain model from Section 7.1 and `IssueStorage`). A typical deployment is three computers, one per role; the server runs on any of them or on a separate machine. Clients talk only to the server, never to each other. `PdfExporter` runs on the client that requests the export, from a snapshot of the issue received from the server, so the PDF is written to the Editor's own disk (UC-8).
 
-The deployment uses a single application distribution with a bundled runtime. The server launcher supplies `--server`. Each client runs the desktop launcher.
+The distribution bundles a Java runtime. The `NewspaperServer` launcher starts in server mode, including when given options such as `--host`, `--port` and `--data-dir`. When running from source, pass `--server` to the application. Each client uses the desktop launcher.
 
 <img alt="Deployment diagram" src="diagrams/deployment_diagram.png" width="100%" />
 
